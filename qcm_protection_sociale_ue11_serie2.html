@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QCM UE11 (Série 2) - Protection sociale et dépenses de santé (LAS/PASS)</title>
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --primary-light: #eff6ff;
+            --secondary: #0f766e;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #1e293b;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --correct-bg: #dcfce7;
+            --correct-border: #16a34a;
+            --correct-text: #14532d;
+            --wrong-bg: #fee2e2;
+            --wrong-border: #dc2626;
+            --wrong-text: #7f1d1d;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            padding: 20px;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        header {
+            background: linear-gradient(135deg, var(--primary), #1d4ed8);
+            color: white;
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        header h1 {
+            font-size: 1.75rem;
+            margin-bottom: 8px;
+        }
+        header p {
+            font-size: 0.95rem;
+            opacity: 0.9;
+        }
+        .controls-bar {
+            position: sticky;
+            top: 10px;
+            z-index: 100;
+            background: var(--card);
+            padding: 15px 20px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .score-display {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: var(--primary);
+        }
+        .btn-group {
+            display: flex;
+            gap: 10px;
+        }
+        button {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: all 0.2s;
+        }
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+        .btn-primary:hover {
+            background-color: #1e40af;
+        }
+        .btn-secondary {
+            background-color: #e2e8f0;
+            color: var(--text);
+        }
+        .btn-secondary:hover {
+            background-color: #cbd5e1;
+        }
+        .qcm-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .qcm-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .qcm-num {
+            background: var(--primary-light);
+            color: var(--primary);
+            font-weight: 700;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+        }
+        .qcm-type-badge {
+            background: #f1f5f9;
+            color: #475569;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.78rem;
+            margin-left: 6px;
+        }
+        .qcm-tag {
+            color: var(--muted);
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        .qcm-question {
+            font-size: 1.05rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .option-label {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 12px 15px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.15s, border-color 0.15s;
+        }
+        .option-label:hover {
+            background-color: #f1f5f9;
+        }
+        .option-label input[type="checkbox"],
+        .option-label input[type="radio"] {
+            margin-top: 4px;
+            width: 17px;
+            height: 17px;
+            accent-color: var(--primary);
+            cursor: pointer;
+        }
+        .option-letter {
+            font-weight: 700;
+            color: var(--primary);
+            min-width: 20px;
+        }
+        .option-label.correct {
+            background-color: var(--correct-bg);
+            border-color: var(--correct-border);
+            color: var(--correct-text);
+        }
+        .option-label.wrong {
+            background-color: var(--wrong-bg);
+            border-color: var(--wrong-border);
+            color: var(--wrong-text);
+        }
+        .option-label.missed {
+            border: 2px dashed var(--correct-border);
+            background-color: #f0fdf4;
+        }
+        .cloze-container {
+            font-size: 1.02rem;
+            line-height: 2;
+            background: #f8fafc;
+            padding: 18px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+        .cloze-input {
+            padding: 4px 10px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 0.98rem;
+            font-weight: 600;
+            color: var(--primary);
+            background: white;
+            width: 190px;
+            margin: 0 4px;
+            transition: all 0.2s;
+        }
+        .cloze-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.1);
+        }
+        .cloze-input.correct {
+            background-color: var(--correct-bg);
+            border-color: var(--correct-border);
+            color: var(--correct-text);
+        }
+        .cloze-input.wrong {
+            background-color: var(--wrong-bg);
+            border-color: var(--wrong-border);
+            color: var(--wrong-text);
+        }
+        .cloze-answer-hint {
+            display: inline-block;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--correct-text);
+            background: var(--correct-bg);
+            padding: 1px 8px;
+            border-radius: 4px;
+            margin-left: 4px;
+        }
+        .vf-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 15px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        .vf-row.correct {
+            background-color: var(--correct-bg);
+            border-color: var(--correct-border);
+            color: var(--correct-text);
+        }
+        .vf-row.wrong {
+            background-color: var(--wrong-bg);
+            border-color: var(--wrong-border);
+            color: var(--wrong-text);
+        }
+        .vf-statement {
+            flex: 1;
+            min-width: 240px;
+        }
+        .vf-choices {
+            display: flex;
+            gap: 12px;
+        }
+        .vf-choices label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            padding: 5px 12px;
+            border-radius: 6px;
+            background: rgba(255,255,255,0.7);
+            border: 1px solid #cbd5e1;
+        }
+        .correction-box {
+            display: none;
+            margin-top: 16px;
+            padding: 15px;
+            background-color: #f8fafc;
+            border-left: 4px solid var(--secondary);
+            border-radius: 6px;
+            font-size: 0.92rem;
+        }
+        .correction-box.visible {
+            display: block;
+        }
+        .correction-title {
+            font-weight: 700;
+            color: var(--secondary);
+            margin-bottom: 6px;
+        }
+        .result-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            margin-left: 8px;
+        }
+        .badge-perfect { background: #dcfce7; color: #166534; }
+        .badge-partial { background: #fef3c7; color: #92400e; }
+        .badge-zero { background: #fee2e2; color: #991b1b; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>UE11 Sciences Humaines et Sociales — Protection sociale et dépenses de santé (Série 2)</h1>
+        <p>Entraînement inédit (25 questions : QCM à nombre variable de bonnes réponses, Vrai/Faux et Textes à trous)</p>
+    </header>
+
+    <div class="controls-bar">
+        <div class="score-display" id="scoreDisplay">Note : -- / 25</div>
+        <div class="btn-group">
+            <button class="btn-secondary" onclick="resetQuiz()">Réinitialiser</button>
+            <button class="btn-primary" onclick="gradeQuiz()">Corriger le devoir</button>
+        </div>
+    </div>
+
+    <div id="quizContainer"></div>
+</div>
+
+<script>
+const questions = [{"id": 1, "type": "qcm", "tag": "I.A. Protection sociale et risques sociaux", "question": "Parmi les situations suivantes, lesquelles font partie des « risques sociaux » couverts par la protection sociale (page 3) ?", "options": ["La vieillesse (retraite et perte d'autonomie)", "La maladie et l'invalidité", "Le chômage", "La maternité et les charges de famille", "Les pertes financières liées à un investissement boursier privé"], "correct": [0, 1, 2, 3], "explanation": "<strong>Réponses exactes : A, B, C, D (4 bonnes réponses).</strong><br>Tous ces risques compromettent la sécurité économique de l'individu ou de sa famille par une baisse des ressources ou une hausse des dépenses."}, {"id": 2, "type": "vf", "tag": "I.B. & I.C. Logiques et prestations sociales", "question": "Vrai ou Faux concernant l'organisation et les prestations de la protection sociale :", "statements": [{"text": "La logique d'assurance sociale est financée par des cotisations et vise à prémunir contre une perte de revenu.", "answer": true}, {"text": "La logique d'assistance verse un revenu minimum sous condition de ressources, même sans cotisations préalables.", "answer": true}, {"text": "Le remboursement d'une boîte de médicaments ou d'une consultation médicale est une prestation en espèces.", "answer": false}, {"text": "Le régime général couvre plus de 80 % (82,2 %) des assurés sociaux en France.", "answer": true}], "explanation": "<strong>Correction :</strong><br>• 1. <strong>Vrai</strong>.<br>• 2. <strong>Vrai</strong>.<br>• 3. <strong>Faux</strong> : le remboursement de frais médicaux ou le financement direct de soins est une <strong>prestation en nature</strong> (les prestations en espèces sont des revenus de remplacement comme les indemnités journalières).<br>• 4. <strong>Vrai</strong>."}, {"id": 3, "type": "qcm", "tag": "I.D. Poids des 5 catégories de prestations sociales", "question": "Classez ou identifiez les parts exactes des 5 grandes catégories de prestations dans les comptes de la protection sociale (page 5) :", "options": ["Risque « vieillesse-survie » : 45 % des dépenses", "Risque « santé » : 36 % des dépenses", "Risque « maternité-famille » : 9 % des dépenses", "Risque « emploi » : 6 % des dépenses", "Risque « exclusion sociale » : 1 % des dépenses"], "correct": [0, 1, 2, 3, 4], "explanation": "<strong>Réponses exactes : A, B, C, D, E (Toutes les propositions sont exactes !).</strong><br>Ces 5 pourcentages sont les valeurs clés de la section I.D page 5."}, {"id": 4, "type": "cloze", "tag": "I.B. & I.F. Systèmes de retraite et comparaison européenne", "question": "Complétez le texte sur le financement des retraites et la place de la France en Europe (pages 4 et 7) :", "parts": ["En France, les retraites fonctionnent selon un système par ", " (les actifs paient pour les retraités), mais 10 % de leur financement sont actuellement empruntés, ce qui alimente les débats sur un système mixte ou par ", ". À l'échelle européenne, la France consacre environ ", " % de son PIB à la protection sociale, contre 29 % en moyenne dans l'UE."], "blanks": [{"answers": ["répartition", "repartition"], "placeholder": "système 1..."}, {"answers": ["capitalisation"], "placeholder": "système 2..."}, {"answers": ["32", "trente-deux"], "placeholder": "pourcentage..."}], "explanation": "<strong>Réponses attendues :</strong> 1. <em>répartition</em> | 2. <em>capitalisation</em> | 3. <em>32</em>."}, {"id": 5, "type": "qcm", "tag": "I.F. Prestations publiques et privées dans l'OCDE (graphique page 8)", "question": "En analysant le graphique des prestations de protection sociale publiques et privées dans l'OCDE en 2020 (page 8) :", "options": ["En France, la quasi-totalité des prestations sociales (environ 35 % du PIB sur près de 38 %) est de nature publique.", "Aux États-Unis, le total des prestations approche également 37-38 % du PIB, mais avec une part importante de financement privé obligatoire et privé volontaire.", "Au Canada, la part publique avoisine 25 % du PIB, complétée par une part notable de prestations privées volontaires.", "Au Japon, l'effort global de protection sociale en pourcentage du PIB est inférieur à celui de la France, des États-Unis et du Canada.", "Aux États-Unis, il n'existe aucune assurance privée volontaire ni obligatoire."], "correct": [0, 1, 2, 3], "explanation": "<strong>Réponses exactes : A, B, C, D (4 bonnes réponses).</strong><br>• E est faux : le graphique montre bien les deux segments bleu foncé (privé obligatoire) et bleu clair (privé volontaire) très développés aux États-Unis."}, {"id": 6, "type": "qcm", "tag": "II.A. Composition détaillée de la CSBM (pages 8 et 9)", "question": "Parmi les éléments suivants, lesquels entrent dans le calcul de la Consommation de Soins et de Biens Médicaux (CSBM) ?", "options": ["Les soins hospitaliers (publics et privés)", "Les soins ambulatoires (médecins, dentistes, auxiliaires médicaux, laboratoires d'analyse, thermalisme)", "Les transports sanitaires", "Les médicaments et autres biens médicaux (optique, prothèses, petits matériels et pansements)", "Les indemnités journalières (IJ) et les dépenses de recherche médicale"], "correct": [0, 1, 2, 3], "explanation": "<strong>Réponses exactes : A, B, C, D (4 bonnes réponses).</strong><br>• E est faux : les indemnités journalières et la recherche médicale ne font pas partie de la CSBM (ni de la CMT), elles sont intégrées uniquement au niveau de la <strong>Dépense Courante de Santé (DCS)</strong>."}, {"id": 7, "type": "vf", "tag": "II.A. Agrégats des dépenses de santé", "question": "Vrai ou Faux sur les 4 agrégats des dépenses de santé (pages 8 et 9) :", "statements": [{"text": "La médecine du travail et la médecine scolaire relèvent de la prévention individuelle incluse dans la CMT.", "answer": true}, {"text": "La formation d'un étudiant en médecine coûte en moyenne 15 000 euros par an et relève de la Dépense Courante de Santé (DCS).", "answer": true}, {"text": "Les dépenses liées au handicap et à la dépendance sont ajoutées pour calculer la Dépense Totale de Santé (DTS).", "answer": true}, {"text": "La CSBM est un agrégat plus large que la Dépense Courante de Santé (DCS).", "answer": false}], "explanation": "<strong>Correction :</strong><br>• 1. <strong>Vrai</strong>.<br>• 2. <strong>Vrai</strong>.<br>• 3. <strong>Vrai</strong>.<br>• 4. <strong>Faux</strong> : c'est l'inverse, la DCS englobe la CMT qui elle-même englobe la CSBM (en 2024 : CSBM = 254 Md€ < DCSi = 332 Md€)."}, {"id": 8, "type": "qcm", "tag": "II.B. Évolution de la CSBM en 2024 (page 10)", "question": "Concernant l'évolution des dépenses de santé en 2024 (page 10), quelle est l'unique proposition fausse ?", "options": ["En 2024, la CSBM a progressé de +3,7 % pour atteindre 254 milliards d'euros.", "Cette hausse de la CSBM en 2024 s'explique notamment par le prix des soins hospitaliers et les volumes de ventes de médicaments.", "En 2024, la DCSi a ralenti (+3,6 %) pour s'établir à 332 milliards d'euros.", "En 2024, les soins en cabinet libéral (56,96 milliards €) représentent la majorité des soins ambulatoires (77,83 milliards €).", "En 2024, les dépenses de médicaments ont chuté de -30 % par rapport à 2023."], "correct": [4], "explanation": "<strong>Réponse attendue : E (c'est l'unique affirmation fausse !).</strong><br>• E est faux : d'après le tableau page 10, les dépenses de médicaments ont au contraire augmenté de <strong>+5,5 %</strong> en 2024 (passant de 32 719 M€ à 34 503 M€)."}, {"id": 9, "type": "cloze", "tag": "II.C. Financement des dépenses de santé en France", "question": "Complétez le texte sur les quatre financeurs des dépenses de santé en France (page 12) :", "parts": ["Les dépenses de soins et de biens médicaux sont financées à environ 78 % par la ", " sociale, à 13 % par les organismes ", " (mutuelles), à 7 % par le reste à charge des ", ", et à 1,5 % par l'État."], "blanks": [{"answers": ["Sécurité", "Securite"], "placeholder": "mot 1..."}, {"answers": ["complémentaires", "complementaires"], "placeholder": "adjectif..."}, {"answers": ["ménages", "menages", "patients"], "placeholder": "mot 3..."}], "explanation": "<strong>Réponses attendues :</strong> 1. <em>Sécurité</em> | 2. <em>complémentaires</em> | 3. <em>ménages</em> (ou <em>patients</em>)."}, {"id": 10, "type": "qcm", "tag": "II.C. Comparaisons internationales - Graphiques pages 13 et 14", "question": "D'après les graphiques de comparaisons internationales des pages 13 et 14 :", "options": ["En 2021-2022, les États-Unis consacrent environ 18 % de leur PIB à la DCSi, loin devant l'Allemagne (~12,7 %) et la France (~12 %).", "Les pays d'Europe de l'Est (Roumanie, Pologne, Hongrie, Bulgarie...) consacrent une part beaucoup plus faible de leur PIB à la santé (entre 6 % et 9 %).", "Dans le graphique du reste à charge (RAC) en 2023 (page 14), la France et le Luxembourg affichent les taux les plus bas d'Europe (inférieurs à 10 % de la DCSi).", "Dans ce même graphique (page 14), la Bulgarie et la Grèce présentent les restes à charge les plus élevés (autour de 34-35 % de la DCSi).", "La moyenne du reste à charge dans l'UE-27 en 2023 est inférieure à 5 % de la DCSi."], "correct": [0, 1, 2, 3], "explanation": "<strong>Réponses exactes : A, B, C, D (4 bonnes réponses).</strong><br>• E est faux : sur le graphique page 14, la barre de l'UE-27 se situe autour de <strong>15 %</strong> de la DCSi (soit le double du niveau français)."}, {"id": 11, "type": "qcm", "tag": "II.E. Déterminants de la demande de soins (page 15)", "question": "Concernant l'influence de l'âge, du sexe et de la CSP sur la demande de soins (page 15) :", "options": ["Les femmes vivent plus longtemps et consomment globalement plus de soins que les hommes à âge identique.", "Les dépenses de santé connaissent un premier pic chez les enfants de moins de 2 ans en raison du suivi post-natal.", "À partir de 50 ans, les dépenses de santé augmentent fortement avec l'apparition des maladies chroniques.", "Les étudiants en PASS consomment aujourd'hui plus de soins que leurs parents au même âge (effet génération).", "Les ouvriers non qualifiés s'adressent davantage aux médecins généralistes, tandis que les cadres recourent plus aux spécialistes et dentistes."], "correct": [0, 1, 2, 3, 4], "explanation": "<strong>Réponses exactes : A, B, C, D, E (Toutes les propositions sont exactes !).</strong><br>Tous ces mécanismes socio-démographiques sont détaillés page 15."}, {"id": 12, "type": "vf", "tag": "II.B. & II.D. Dépenses de santé et crise Covid-19", "question": "Vrai ou Faux sur les données chiffrées du cours :", "statements": [{"text": "En 2024, la protection sociale en France correspond à environ 1/3 du PIB (833 à 850 milliards €), dont 332 milliards € alloués à la santé (DCSi).", "answer": true}, {"text": "En 2022, les dépenses de santé liées à la crise du Covid-19 sont estimées à 8,8 milliards d'euros.", "answer": true}, {"text": "La couverture complémentaire et l'exonération du ticket modérateur n'ont aucun effet sur la demande de soins.", "answer": false}, {"text": "Les nouveaux médicaments onéreux (notamment en cancérologie) et les innovations diagnostiques stimulent les dépenses liées à l'offre de soins.", "answer": true}], "explanation": "<strong>Correction :</strong><br>• 1. <strong>Vrai</strong>.<br>• 2. <strong>Vrai</strong>.<br>• 3. <strong>Faux</strong> : ils augmentent la demande de soins.<br>• 4. <strong>Vrai</strong>."}, {"id": 13, "type": "cloze", "tag": "II.E. Offre et demande de soins", "question": "Complétez le texte expliquant la relation entre offre et demande de soins (page 15) :", "parts": ["En économie de la santé, on appelle demande ", " le phénomène selon lequel plus l'offre de soins augmente (médecins, lits d'hospitalisation), plus la demande de santé est forte. Du côté de la demande, le recours aux soins augmente avec l'exonération du ticket ", " et la pratique du ", " payant."], "blanks": [{"answers": ["induite"], "placeholder": "adjectif..."}, {"answers": ["modérateur", "moderateur"], "placeholder": "mot 1..."}, {"answers": ["tiers"], "placeholder": "mot 2..."}], "explanation": "<strong>Réponses attendues :</strong> 1. <em>induite</em> | 2. <em>modérateur</em> | 3. <em>tiers</em>."}, {"id": 14, "type": "qcm", "tag": "I.B. Les régimes de Sécurité sociale en France (page 4)", "question": "Parmi les affirmations suivantes concernant la répartition des assurés entre les régimes de Sécurité sociale (page 4), lesquelles sont exactes ?", "options": ["Régime général : 82,2 % des assurés (salariés, étudiants, simples résidents...)", "Régime agricole : 7,8 % des assurés (exploitants et salariés agricoles)", "Régimes des non-salariés non agricoles : 5,3 % des assurés (artisans, commerçants, industriels, professions libérales)", "Régimes spéciaux : 4,7 % des assurés (fonctionnaires, SNCF, EDF-GDF, RATP, Banque de France, clergé, mineurs...)", "Le régime agricole est géré directement par le ministère de l'Économie et des Finances."], "correct": [0, 1, 2, 3], "explanation": "<strong>Réponses exactes : A, B, C, D (4 bonnes réponses).</strong><br>• E est faux : le régime agricole dépend du <strong>ministère de l'Agriculture</strong>."}, {"id": 15, "type": "qcm", "tag": "II.B. Graphique CSBM en % du PIB depuis 1950 (page 11)", "question": "En observant le graphique d'évolution de la CSBM et de ses principaux postes en pourcentage du PIB depuis 1950 (page 11) :", "options": ["La CSBM totale est passée d'environ 2,5 % du PIB en 1950 à près de 9 % du PIB (8,7 % en 2024).", "À toutes les périodes depuis 1950, les soins hospitaliers représentent le premier poste de la CSBM en pourcentage du PIB (autour de 4 % du PIB aujourd'hui).", "Les soins ambulatoires représentent le deuxième poste de la CSBM en pourcentage du PIB (autour de 2,7 % du PIB en 2024).", "Un pic de la part de la CSBM dans le PIB (9,0 %) a été observé en 2020-2021 durant la pandémie de Covid-19.", "Les dispositifs médicaux représentent plus de 50 % du PIB français en 2024."], "correct": [0, 1, 2, 3], "explanation": "<strong>Réponses exactes : A, B, C, D (4 bonnes réponses).</strong><br>• E est faux : l'ensemble de la CSBM représente 8,7 % du PIB (dont moins de 1 % pour les dispositifs médicaux)."}, {"id": 16, "type": "vf", "tag": "I.A. & II.C. Comparaison France vs États-Unis", "question": "Vrai ou Faux concernant la comparaison entre le système français et le système américain :", "statements": [{"text": "Aux États-Unis, le financement des soins repose largement sur la personne elle-même ou des assurances privées, créant des difficultés financières d'accès aux soins.", "answer": true}, {"text": "Bien que les États-Unis n'aient pas de système universel public aussi protecteur que la France, ils consacrent une part plus élevée de leur PIB à la santé (18 % contre ~12 % en France).", "answer": true}, {"text": "En France, les indemnités perçues en cas de maladie sont financées par les cotisations sociales versées lorsqu'on est en bonne santé.", "answer": true}, {"text": "En France, le système de protection sociale n'est financé que par les retraités.", "answer": false}], "explanation": "<strong>Correction :</strong><br>• 1. <strong>Vrai</strong>.<br>• 2. <strong>Vrai</strong> (paradoxe souligné page 13).<br>• 3. <strong>Vrai</strong>.<br>• 4. <strong>Faux</strong> : ce sont <strong>ceux qui travaillent</strong> (employés et employeurs via cotisations et impôts) qui financent le système."}, {"id": 17, "type": "qcm", "tag": "I.E. Prestations sociales en 2021 (page 6)", "question": "En 2021, parmi les postes suivants de prestations sociales en France (page 6), quels sont les montants exacts ?", "options": ["Vieillesse-survie : 360 milliards d'euros", "Santé (maladie, invalidité, AT-MP) : 306 milliards d'euros", "Emploi : 61 milliards d'euros", "Allocations familiales : 56 milliards d'euros", "Pauvreté-exclusion sociale : 34 milliards d'euros et Logement : 15 milliards d'euros"], "correct": [0, 1, 2, 3, 4], "explanation": "<strong>Réponses exactes : A, B, C, D, E (Toutes les propositions sont exactes !).</strong><br>Ce sont exactement les montants arrondis donnés dans le commentaire sous le tableau page 6."}, {"id": 18, "type": "cloze", "tag": "II.A. & II.B. Agrégats et chiffres 2024", "question": "Complétez le texte sur les montants des dépenses de santé en France en 2024 (page 10) :", "parts": ["En 2024, la Dépense Courante de Santé au sens international (DCSi) atteint ", " milliards d'euros (soit 11,4 % du PIB), tandis que la Consommation de Soins et de Biens Médicaux (CSBM) s'élève à ", " milliards d'euros, dont ", " milliards d'euros pour les seuls soins hospitaliers."], "blanks": [{"answers": ["332"], "placeholder": "montant 1..."}, {"answers": ["254"], "placeholder": "montant 2..."}, {"answers": ["120"], "placeholder": "montant 3..."}], "explanation": "<strong>Réponses attendues :</strong> 1. <em>332</em> | 2. <em>254</em> | 3. <em>120</em>."}, {"id": 19, "type": "qcm", "tag": "II.B. Évolutions 2024 dans le tableau DREES (page 10)", "question": "D'après le tableau DREES page 10, quelle est l'unique proposition exacte concernant les évolutions des dépenses en 2024 ?", "options": ["Les soins hospitaliers privés (+4,0 %) ont augmenté plus vite en pourcentage que les soins hospitaliers publics (+2,6 %).", "Les soins hospitaliers publics ont coûté moins cher (27 milliards €) que les soins hospitaliers privés (93 milliards €).", "L'optique médicale a coûté plus de 50 milliards d'euros en 2024.", "Les soins dentaires ont représenté plus de 100 milliards d'euros en 2024.", "Les dépenses de gouvernance ont disparu en 2024."], "correct": [0], "explanation": "<strong>Réponse exacte : A (1 seule bonne réponse).</strong><br>• A est vrai (+4,0 % pour le privé vs +2,6 % pour le public).<br>• B est faux : public = 93 644 M€, privé = 27 139 M€.<br>• C est faux : optique médicale = 8 273 M€.<br>• D est faux : soins dentaires = 13 205 M€.<br>• E est faux : gouvernance = 16 905 M€."}, {"id": 20, "type": "qcm", "tag": "I.F. Montants par habitant en 2021 (France vs UE-27, page 7)", "question": "D'après le graphique comparant les montants annuels moyens par habitant en 2021 entre la France et l'UE-27 (page 7) :", "options": ["Emploi : 900 € par habitant en France contre 600 € dans l'UE-27.", "Pauvreté-exclusion sociale : 500 € par habitant en France contre 250 € dans l'UE-27.", "Logement : 250 € par habitant en France contre 100 € dans l'UE-27.", "Total des prestations sociales par habitant : 12 350 € en France contre 10 150 € dans l'UE-27.", "Pour chacun des 6 postes représentés, la dépense par habitant en France est strictement inférieure à celle de l'UE-27."], "correct": [0, 1, 2, 3], "explanation": "<strong>Réponses exactes : A, B, C, D (4 bonnes réponses).</strong><br>• E est faux : la dépense française est supérieure sur 5 postes et égale sur le poste Famille (850 €)."}, {"id": 21, "type": "vf", "tag": "II.C. Tendances du reste à charge (RAC)", "question": "Vrai ou Faux concernant l'évolution et les perspectives du reste à charge (RAC) en France (pages 10 et 13) :", "statements": [{"text": "Entre 2010 et 2022, le reste à charge des ménages en France a montré une tendance globale à la baisse (passant d'environ 10,5 % à 7,5 % des coûts totaux).", "answer": true}, {"text": "Malgré cette baisse passée, le cours indique que le reste à charge des ménages et la part des mutuelles risquent d'augmenter dans les années à venir.", "answer": true}, {"text": "La loi de financement de la Sécurité sociale votée en décembre 2025 participe à cette régulation en laissant une partie des dépenses à la charge des patients ou de leur mutuelle.", "answer": true}, {"text": "Le reste à charge des ménages varie selon les caractéristiques de l'individu, comme son âge et son état de santé.", "answer": true}], "explanation": "<strong>Correction : Toutes les affirmations (1, 2, 3, 4) sont Vraies !</strong><br>Ces éléments proviennent des encadrés et commentaires des pages 10, 12 et 13."}, {"id": 22, "type": "qcm", "tag": "II.E. Synthèse sur l'offre et la demande de soins", "question": "Quels facteurs contribuent directement à l'augmentation des dépenses de santé en France selon l'ensemble du livret ?", "options": ["Le vieillissement de la population et le développement des maladies chroniques à partir de 50 ans", "Le progrès technique (innovations diagnostiques, nouveaux médicaments et molécules onéreuses en cancérologie)", "L'effet génération (chaque génération consomme davantage de soins que la précédente au même âge)", "La demande induite par l'augmentation de l'offre de soins", "L'extension de la couverture maladie et du tiers payant"], "correct": [0, 1, 2, 3, 4], "explanation": "<strong>Réponses exactes : A, B, C, D, E (Toutes les propositions sont exactes !).</strong><br>Tous ces déterminants sont détaillés dans le cours (pages 6 et 15)."}, {"id": 23, "type": "cloze", "tag": "I.C. Prestations en espèces vs en nature", "question": "Complétez le texte distinguant les deux formes de prestations sociales (page 5) :", "parts": ["Les prestations en ", " sont des paiements directs en argent destinés à remplacer un salaire perdu, comme les ", " journalières en cas d'arrêt maladie. Les prestations en ", " correspondent au remboursement de frais engagés ou au financement direct de services médicaux."], "blanks": [{"answers": ["espèces", "especes"], "placeholder": "mot 1..."}, {"answers": ["indemnités", "indemnites"], "placeholder": "mot 2..."}, {"answers": ["nature"], "placeholder": "mot 3..."}], "explanation": "<strong>Réponses attendues :</strong> 1. <em>espèces</em> | 2. <em>indemnités</em> | 3. <em>nature</em>."}, {"id": 24, "type": "qcm", "tag": "II.A. Calcul et définition de la DTS", "question": "Pour passer de la Dépense Courante de Santé (DCS) à la Dépense Totale de Santé (DTS, page 9), quelles opérations effectue-t-on ?", "options": ["On déduit (défalque) les indemnités journalières (IJ)", "On déduit une partie des dépenses de prévention", "On déduit les dépenses de recherche et de formation médicales", "On ajoute les dépenses liées au handicap et à la dépendance", "On multiplie le résultat par le nombre d'habitants"], "correct": [0, 1, 2, 3], "explanation": "<strong>Réponses exactes : A, B, C, D (4 bonnes réponses).</strong><br>La formule exacte page 9 est : <em>DTS = DCS - IJ - une partie des dépenses de prévention - dépenses de recherche et formation médicales + dépenses liées au handicap et à la dépendance</em>."}, {"id": 25, "type": "vf", "tag": "Synthèse finale - Livret 11", "question": "Vrai ou Faux pour conclure cette deuxième série :", "statements": [{"text": "En France, les dépenses de protection sociale représentent environ 830 à 850 milliards d'euros par an, soit un tiers du PIB.", "answer": true}, {"text": "Les prestations familiales relèvent d'une logique d'assurance sociale strictement proportionnelle au salaire.", "answer": false}, {"text": "La Sécurité sociale finance près de 80 % de la CSBM en France.", "answer": true}, {"text": "Le reste à charge (RAC) est également désigné en anglais par les termes « out-of-pocket ».", "answer": true}], "explanation": "<strong>Correction :</strong><br>• 1. <strong>Vrai</strong>.<br>• 2. <strong>Faux</strong> : elles relèvent d'une <strong>logique de protection universelle</strong> (mêmes prestations pour tous sans condition de cotisations ni de ressources).<br>• 3. <strong>Vrai</strong>.<br>• 4. <strong>Vrai</strong>."}];
+
+function renderQuiz() {
+    const container = document.getElementById('quizContainer');
+    container.innerHTML = '';
+
+    questions.forEach((q, qIndex) => {
+        const card = document.createElement('div');
+        card.className = 'qcm-card';
+        card.id = `qcm-${qIndex}`;
+
+        let typeLabel = '';
+        if (q.type === 'qcm') typeLabel = 'QCM (choix multiples)';
+        else if (q.type === 'vf') typeLabel = 'Vrai / Faux';
+        else if (q.type === 'cloze') typeLabel = 'Texte à trous';
+
+        let bodyHtml = '';
+
+        if (q.type === 'qcm') {
+            const letters = ['A', 'B', 'C', 'D', 'E'];
+            let optionsHtml = '';
+            q.options.forEach((opt, optIndex) => {
+                optionsHtml += `
+                    <label class="option-label" id="label-${qIndex}-${optIndex}">
+                        <input type="checkbox" name="q${qIndex}" value="${optIndex}">
+                        <span class="option-letter">${letters[optIndex]}.</span>
+                        <span>${opt}</span>
+                    </label>
+                `;
+            });
+            bodyHtml = `<div class="options-list">${optionsHtml}</div>`;
+        } 
+        else if (q.type === 'vf') {
+            let rowsHtml = '';
+            q.statements.forEach((stmt, sIndex) => {
+                rowsHtml += `
+                    <div class="vf-row" id="vf-row-${qIndex}-${sIndex}">
+                        <div class="vf-statement"><strong>${sIndex + 1}.</strong> ${stmt.text}</div>
+                        <div class="vf-choices">
+                            <label>
+                                <input type="radio" name="vf-${qIndex}-${sIndex}" value="true"> Vrai
+                            </label>
+                            <label>
+                                <input type="radio" name="vf-${qIndex}-${sIndex}" value="false"> Faux
+                            </label>
+                        </div>
+                    </div>
+                `;
+            });
+            bodyHtml = `<div class="options-list">${rowsHtml}</div>`;
+        } 
+        else if (q.type === 'cloze') {
+            let clozeHtml = '<div class="cloze-container">';
+            q.parts.forEach((part, pIndex) => {
+                clozeHtml += part;
+                if (pIndex < q.blanks.length) {
+                    clozeHtml += `<input type="text" class="cloze-input" id="cloze-${qIndex}-${pIndex}" placeholder="${q.blanks[pIndex].placeholder}" autocomplete="off"><span id="cloze-hint-${qIndex}-${pIndex}"></span>`;
+                }
+            });
+            clozeHtml += '</div>';
+            bodyHtml = clozeHtml;
+        }
+
+        card.innerHTML = `
+            <div class="qcm-header">
+                <div>
+                    <span class="qcm-num">Question ${q.id} / 25</span>
+                    <span class="qcm-type-badge">${typeLabel}</span>
+                    <span id="badge-${qIndex}"></span>
+                </div>
+                <span class="qcm-tag">${q.tag}</span>
+            </div>
+            <div class="qcm-question">${q.question}</div>
+            ${bodyHtml}
+            <div class="correction-box" id="corr-${qIndex}">
+                <div class="correction-title">Correction détaillée :</div>
+                <div>${q.explanation}</div>
+            </div>
+        `;
+        container.appendChild(card);
+    });
+}
+
+function normalizeText(str) {
+    return str
+        .toLowerCase()
+        .trim()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/['’\-]/g, " ");
+}
+
+function gradeQuiz() {
+    let totalScore = 0;
+
+    questions.forEach((q, qIndex) => {
+        let qScore = 0;
+        let badgeClass = 'badge-zero';
+        let badgeText = '0 / 1 pt';
+
+        if (q.type === 'qcm') {
+            const checkboxes = document.querySelectorAll(`input[name="q${qIndex}"]`);
+            const selected = [];
+            checkboxes.forEach((cb, idx) => {
+                if (cb.checked) selected.push(idx);
+                cb.disabled = true;
+            });
+
+            let errors = 0;
+            for (let i = 0; i < q.options.length; i++) {
+                const label = document.getElementById(`label-${qIndex}-${i}`);
+                label.classList.remove('correct', 'wrong', 'missed');
+
+                const isCorrect = q.correct.includes(i);
+                const isSelected = selected.includes(i);
+
+                if (isCorrect && isSelected) {
+                    label.classList.add('correct');
+                } else if (!isCorrect && isSelected) {
+                    label.classList.add('wrong');
+                    errors++;
+                } else if (isCorrect && !isSelected) {
+                    label.classList.add('missed');
+                    errors++;
+                }
+            }
+
+            if (errors === 0) {
+                qScore = 1;
+                badgeClass = 'badge-perfect';
+                badgeText = '1 / 1 pt';
+            } else if (errors === 1) {
+                qScore = 0.5;
+                badgeClass = 'badge-partial';
+                badgeText = '0,5 / 1 pt (1 discordance)';
+            } else if (errors === 2) {
+                qScore = 0.2;
+                badgeClass = 'badge-partial';
+                badgeText = '0,2 / 1 pt (2 discordances)';
+            } else {
+                qScore = 0;
+                badgeClass = 'badge-zero';
+                badgeText = `0 / 1 pt (${errors} discordances)`;
+            }
+        }
+        else if (q.type === 'vf') {
+            let correctCount = 0;
+            q.statements.forEach((stmt, sIndex) => {
+                const radios = document.querySelectorAll(`input[name="vf-${qIndex}-${sIndex}"]`);
+                let userVal = null;
+                radios.forEach(r => {
+                    if (r.checked) userVal = (r.value === 'true');
+                    r.disabled = true;
+                });
+
+                const row = document.getElementById(`vf-row-${qIndex}-${sIndex}`);
+                row.classList.remove('correct', 'wrong');
+
+                if (userVal === stmt.answer) {
+                    row.classList.add('correct');
+                    correctCount++;
+                } else {
+                    row.classList.add('wrong');
+                }
+            });
+
+            qScore = correctCount / q.statements.length;
+            if (qScore === 1) {
+                badgeClass = 'badge-perfect';
+                badgeText = '1 / 1 pt';
+            } else if (qScore > 0) {
+                badgeClass = 'badge-partial';
+                badgeText = `${qScore.toFixed(2).replace('.', ',')} / 1 pt (${correctCount}/${q.statements.length})`;
+            } else {
+                badgeClass = 'badge-zero';
+                badgeText = `0 / 1 pt (0/${q.statements.length})`;
+            }
+        }
+        else if (q.type === 'cloze') {
+            let correctBlanks = 0;
+            q.blanks.forEach((blank, bIndex) => {
+                const input = document.getElementById(`cloze-${qIndex}-${bIndex}`);
+                const hint = document.getElementById(`cloze-hint-${qIndex}-${bIndex}`);
+                input.disabled = true;
+
+                const userNorm = normalizeText(input.value);
+                const acceptedNorms = blank.answers.map(a => normalizeText(a));
+
+                if (userNorm !== "" && acceptedNorms.includes(userNorm)) {
+                    input.classList.add('correct');
+                    correctBlanks++;
+                } else {
+                    input.classList.add('wrong');
+                    hint.innerHTML = `<span class="cloze-answer-hint">${blank.answers[0]}</span>`;
+                }
+            });
+
+            qScore = correctBlanks / q.blanks.length;
+            if (qScore === 1) {
+                badgeClass = 'badge-perfect';
+                badgeText = '1 / 1 pt';
+            } else if (qScore > 0) {
+                badgeClass = 'badge-partial';
+                badgeText = `${qScore.toFixed(2).replace('.', ',')} / 1 pt (${correctBlanks}/${q.blanks.length})`;
+            } else {
+                badgeClass = 'badge-zero';
+                badgeText = `0 / 1 pt (0/${q.blanks.length})`;
+            }
+        }
+
+        totalScore += qScore;
+
+        const badge = document.getElementById(`badge-${qIndex}`);
+        badge.className = `result-badge ${badgeClass}`;
+        badge.textContent = badgeText;
+
+        document.getElementById(`corr-${qIndex}`).classList.add('visible');
+    });
+
+    document.getElementById('scoreDisplay').textContent = `Note : ${totalScore.toFixed(2).replace(/\.00$/, '').replace('.', ',')} / 25`;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function resetQuiz() {
+    document.getElementById('scoreDisplay').textContent = 'Note : -- / 25';
+    renderQuiz();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+renderQuiz();
+</script>
+
+</body>
+</html>

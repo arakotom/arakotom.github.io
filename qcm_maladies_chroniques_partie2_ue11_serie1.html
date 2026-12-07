@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QCM UE11 (Série 1) - Les Maladies Chroniques, Partie 2 (LAS/PASS)</title>
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --primary-light: #eff6ff;
+            --secondary: #0f766e;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #1e293b;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --correct-bg: #dcfce7;
+            --correct-border: #16a34a;
+            --correct-text: #14532d;
+            --wrong-bg: #fee2e2;
+            --wrong-border: #dc2626;
+            --wrong-text: #7f1d1d;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            padding: 20px;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        header {
+            background: linear-gradient(135deg, var(--primary), #1d4ed8);
+            color: white;
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        header h1 {
+            font-size: 1.75rem;
+            margin-bottom: 8px;
+        }
+        header p {
+            font-size: 0.95rem;
+            opacity: 0.9;
+        }
+        .controls-bar {
+            position: sticky;
+            top: 10px;
+            z-index: 100;
+            background: var(--card);
+            padding: 15px 20px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .score-display {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: var(--primary);
+        }
+        .btn-group {
+            display: flex;
+            gap: 10px;
+        }
+        button {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: all 0.2s;
+        }
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+        .btn-primary:hover {
+            background-color: #1e40af;
+        }
+        .btn-secondary {
+            background-color: #e2e8f0;
+            color: var(--text);
+        }
+        .btn-secondary:hover {
+            background-color: #cbd5e1;
+        }
+        .qcm-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .qcm-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .qcm-num {
+            background: var(--primary-light);
+            color: var(--primary);
+            font-weight: 700;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+        }
+        .qcm-type-badge {
+            background: #f1f5f9;
+            color: #475569;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.78rem;
+            margin-left: 6px;
+        }
+        .qcm-tag {
+            color: var(--muted);
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        .qcm-question {
+            font-size: 1.05rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .option-label {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 12px 15px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.15s, border-color 0.15s;
+        }
+        .option-label:hover {
+            background-color: #f1f5f9;
+        }
+        .option-label input[type="checkbox"],
+        .option-label input[type="radio"] {
+            margin-top: 4px;
+            width: 17px;
+            height: 17px;
+            accent-color: var(--primary);
+            cursor: pointer;
+        }
+        .option-letter {
+            font-weight: 700;
+            color: var(--primary);
+            min-width: 20px;
+        }
+        .option-label.correct {
+            background-color: var(--correct-bg);
+            border-color: var(--correct-border);
+            color: var(--correct-text);
+        }
+        .option-label.wrong {
+            background-color: var(--wrong-bg);
+            border-color: var(--wrong-border);
+            color: var(--wrong-text);
+        }
+        .option-label.missed {
+            border: 2px dashed var(--correct-border);
+            background-color: #f0fdf4;
+        }
+        .cloze-container {
+            font-size: 1.02rem;
+            line-height: 2;
+            background: #f8fafc;
+            padding: 18px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+        .cloze-input {
+            padding: 4px 10px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 0.98rem;
+            font-weight: 600;
+            color: var(--primary);
+            background: white;
+            width: 190px;
+            margin: 0 4px;
+            transition: all 0.2s;
+        }
+        .cloze-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.1);
+        }
+        .cloze-input.correct {
+            background-color: var(--correct-bg);
+            border-color: var(--correct-border);
+            color: var(--correct-text);
+        }
+        .cloze-input.wrong {
+            background-color: var(--wrong-bg);
+            border-color: var(--wrong-border);
+            color: var(--wrong-text);
+        }
+        .cloze-answer-hint {
+            display: inline-block;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--correct-text);
+            background: var(--correct-bg);
+            padding: 1px 8px;
+            border-radius: 4px;
+            margin-left: 4px;
+        }
+        .vf-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 15px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        .vf-row.correct {
+            background-color: var(--correct-bg);
+            border-color: var(--correct-border);
+            color: var(--correct-text);
+        }
+        .vf-row.wrong {
+            background-color: var(--wrong-bg);
+            border-color: var(--wrong-border);
+            color: var(--wrong-text);
+        }
+        .vf-statement {
+            flex: 1;
+            min-width: 240px;
+        }
+        .vf-choices {
+            display: flex;
+            gap: 12px;
+        }
+        .vf-choices label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            padding: 5px 12px;
+            border-radius: 6px;
+            background: rgba(255,255,255,0.7);
+            border: 1px solid #cbd5e1;
+        }
+        .correction-box {
+            display: none;
+            margin-top: 16px;
+            padding: 15px;
+            background-color: #f8fafc;
+            border-left: 4px solid var(--secondary);
+            border-radius: 6px;
+            font-size: 0.92rem;
+        }
+        .correction-box.visible {
+            display: block;
+        }
+        .correction-title {
+            font-weight: 700;
+            color: var(--secondary);
+            margin-bottom: 6px;
+        }
+        .result-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            margin-left: 8px;
+        }
+        .badge-perfect { background: #dcfce7; color: #166534; }
+        .badge-partial { background: #fef3c7; color: #92400e; }
+        .badge-zero { background: #fee2e2; color: #991b1b; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>UE11 Sciences Humaines et Sociales — Les Maladies Chroniques, Partie 2 (Série 1)</h1>
+        <p>Entraînement complet (25 questions : QCM à nombre variable de bonnes réponses, Vrai/Faux et Textes à trous)</p>
+    </header>
+
+    <div class="controls-bar">
+        <div class="score-display" id="scoreDisplay">Note : -- / 25</div>
+        <div class="btn-group">
+            <button class="btn-secondary" onclick="resetQuiz()">Réinitialiser</button>
+            <button class="btn-primary" onclick="gradeQuiz()">Corriger le devoir</button>
+        </div>
+    </div>
+
+    <div id="quizContainer"></div>
+</div>
+
+<script>
+const questions = [{"id": 1, "type": "qcm", "tag": "I.A. Diabète de type 1 et diabète de type 2", "question": "Concernant les caractéristiques comparées du diabète de type 1 et du diabète de type 2 (tableau page 3) :", "options": ["Les deux types de diabète ont pour point commun une hyperglycémie.", "Le diabète de type 1 est une maladie auto-immune entraînant une suppression de la sécrétion d'insuline et représente 10 % des diabètes.", "Le diabète de type 2 survient principalement chez les jeunes enfants et adolescents.", "Le diabète de type 2 représente 90 % des diabètes, avec une prévalence de 4 % (2,5 à 3 millions de personnes).", "Le traitement du diabète de type 2 repose sur le régime, les antidiabétiques oraux, et peut nécessiter de l'insuline après 15 ans d'évolution."], "correct": [0, 1, 3, 4], "explanation": "<strong>Réponses exactes : A, B, D, E (4 bonnes réponses).</strong><br>• C est faux : le diabète de type 2 survient généralement vers <strong>45-50 ans</strong> (c'est le diabète de type 1 qui survient chez les jeunes enfants et adolescents)."}, {"id": 2, "type": "cloze", "tag": "I.A. & I.B. Diabète et facteurs de risque", "question": "Complétez le texte sur les facteurs favorisant le diabète de type 2 en France :", "parts": ["Le développement du diabète de type 2 est favorisé par le vieillissement de la population, le manque d'activité physique et l'augmentation du surpoids et de l'", ". Aujourd'hui en France, ", " adulte sur 2 est en surpoids ou obèse. On parle d'obésité morbide lorsque l'IMC est supérieur à ", " kg/m²."], "blanks": [{"answers": ["obésité", "obesite"], "placeholder": "pathologie..."}, {"answers": ["1", "un"], "placeholder": "chiffre..."}, {"answers": ["40", "quarante"], "placeholder": "seuil IMC..."}], "explanation": "<strong>Réponses attendues :</strong> 1. <em>obésité</em> | 2. <em>1</em> (ou <em>un</em>) | 3. <em>40</em>."}, {"id": 3, "type": "qcm", "tag": "I.C. Prévalence du diabète selon le sexe et l'âge", "question": "À propos de la prévalence du diabète en France selon le sexe et l'âge (page 4) :", "options": ["La prévalence du diabète traité pharmacologiquement est de 4,7 % (environ 3 millions de personnes), plaçant la France dans la moyenne européenne.", "La prévalence du diabète augmente nettement avec l'âge à partir de 50 ans.", "Chez les adultes de 50-59 ans, la prévalence du diabète déclaré est d'environ 8 % (8,1 %), et atteint près de 20 % (19,5 %) chez les 70-79 ans.", "La prévalence du diabète est nettement plus forte chez les femmes que chez les hommes.", "Chez les hommes de 70-79 ans, la prévalence du diabète déclaré atteint 26,0 % contre 14,0 % chez les femmes du même âge."], "correct": [0, 1, 2, 4], "explanation": "<strong>Réponses exactes : A, B, C, E (4 bonnes réponses).</strong><br>• D est faux : le cours souligne que <strong>la prévalence du diabète est nettement plus forte chez les hommes que chez les femmes</strong>."}, {"id": 4, "type": "vf", "tag": "I.C. Prévalence du diabète selon la région", "question": "Vrai ou Faux concernant la prévalence du diabète déclaré selon les régions françaises (tableau page 5) :", "statements": [{"text": "La moyenne nationale de prévalence du diabète déclaré (traités et non traités) est de 7,1 %.", "answer": true}, {"text": "En Normandie, la prévalence du diabète déclaré est de 7,8 %, soit supérieure à la moyenne nationale.", "answer": true}, {"text": "La Bretagne (5,0 %) et l'Île-de-France (6,0 %) présentent les prévalences les plus élevées de France.", "answer": false}, {"text": "Les départements d'outre-mer comme la Guadeloupe (13,5 %), La Réunion (12,6 %) et la Martinique (12,0 %) affichent des prévalences particulièrement élevées.", "answer": true}], "explanation": "<strong>Correction :</strong><br>• 1. <strong>Vrai</strong>.<br>• 2. <strong>Vrai</strong> (et la Normandie est aussi la 3e région française pour la prévalence du surpoids/obésité).<br>• 3. <strong>Faux</strong> : la Bretagne (5,0 %) et l'Île-de-France (6,0 %) ont au contraire les prévalences les <strong>plus faibles</strong> du tableau.<br>• 4. <strong>Vrai</strong>."}, {"id": 5, "type": "qcm", "tag": "I.D. Suivi et examens recommandés chez les diabétiques", "question": "Concernant le suivi des examens recommandés chez les patients diabétiques traités en France (graphique radar page 6) :", "options": ["Le dosage annuel de la créatinine est l'examen le mieux suivi, autour de 80 % (84,4 % dans SNIIRAM 2013).", "Le dosage des lipides au moins une fois par an est suivi chez environ 75 % (74,3 %) des patients.", "Le dosage annuel de l'albuminurie est très insuffisamment suivi, autour de 29-30 % seulement.", "La consultation d'ophtalmologie (62 %) et les 3 dosages annuels d'HbA1c (50 %) montrent encore une importante marge de progression.", "Entre 2001 (Entred) et 2013 (SNIIRAM), aucune amélioration n'a été observée dans la prise en charge des patients diabétiques."], "correct": [0, 1, 2, 3], "explanation": "<strong>Réponses exactes : A, B, C, D (4 bonnes réponses).</strong><br>• E est faux : le graphique indique bien une <strong>progression dans la prise en charge</strong> entre 2001, 2007 et 2013."}, {"id": 6, "type": "qcm", "tag": "I.D. Bilan du diabète en 2022 & Normandie", "question": "À propos des données 2022 sur le diabète en France et de la situation en Normandie (pages 6 et 7) :", "options": ["En 2022 en France, 4,3 millions de personnes ont un diabète, soit une prévalence de 6,3 %.", "Les dépenses totales pour le traitement du diabète en France dépassent 10 milliards d'euros par an (soit une dépense moyenne de 2 350 € par patient et par an).", "En Normandie, la prévalence du diabète chez les hommes représente quasiment le double de celle des femmes normandes.", "En Normandie, 83,5 % des personnes atteintes de diabète déclarent être traitées pharmacologiquement (environ 17 % ne sont donc pas traitées).", "Dans l'OCDE (38 pays), la France présente l'une des prévalences les plus faibles de personnes déclarant une maladie de longue durée."], "correct": [0, 1, 2, 3], "explanation": "<strong>Réponses exactes : A, B, C, D (4 bonnes réponses).</strong><br>• E est faux : au sein des 38 pays de l'OCDE, la prévalence de personnes faisant état d'un problème de santé ou d'une maladie de longue durée est <strong>forte en France, lui conférant un rang assez élevé</strong>."}, {"id": 7, "type": "qcm", "tag": "II. Covid-19 - Généralités et formes graves", "question": "Quelle est l'unique proposition fausse (cochez uniquement l'affirmation FAUSSE) concernant le Covid-19 (pages 7 et 8) ?", "options": ["Le Covid-19 (SARS-CoV-2) est une maladie essentiellement infectieuse avec des symptômes aigus.", "Le Covid-19 n'est jamais considéré comme une affection chronique, même en cas de symptômes persistants appelés « Covid longs ».", "Les courbes d'hospitalisation pour Covid-19 augmentent à partir de 45-50 ans, et significativement après 60-65 ans.", "L'augmentation des formes graves avec l'âge est liée à l'affaiblissement du système immunitaire et à la présence de comorbidités.", "Le sexe masculin et l'âge constituent les principaux facteurs de risque de formes graves de Covid-19."], "correct": [1], "explanation": "<strong>Réponse attendue : B (c'est l'unique affirmation fausse !).</strong><br>• B est faux car le cours précise page 7 : « Le Covid-19 n'est pas une maladie chronique, <strong>sauf dans le cas des Covid longs</strong>, c'est-à-dire pour les personnes qui ont encore des symptômes extrêmement variés, qui altèrent leur qualité de vie »."}, {"id": 8, "type": "cloze", "tag": "II.A. Covid-19 et soins critiques", "question": "Complétez le texte sur les hospitalisations et facteurs de risque liés au Covid-19 :", "parts": ["En 2020, le nombre d'hospitalisations en soins critiques pour Covid-19 est supérieur chez les ", " (27 872) par rapport aux femmes (14 074). Outre le sexe et l'âge, la présence d'une maladie ", " (diabète, MCV, maladie respiratoire) et l'", " augmentent le risque de formes graves."], "blanks": [{"answers": ["hommes"], "placeholder": "sexe..."}, {"answers": ["chronique"], "placeholder": "adjectif..."}, {"answers": ["obésité", "obesite", "surpoids"], "placeholder": "facteur..."}], "explanation": "<strong>Réponses attendues :</strong> 1. <em>hommes</em> | 2. <em>chronique</em> | 3. <em>obésité</em> (ou <em>surpoids</em>)."}, {"id": 9, "type": "qcm", "tag": "II.B. Impact du Covid-19 sur la filière cancérologique", "question": "Concernant l'impact de la pandémie de Covid-19 sur les interventions chirurgicales pour cancer (pages 9 et 10) :", "options": ["Entre 2020 et 2021, on observe une chute des interventions chirurgicales pour cancer (sein, colorectal) due au renoncement aux soins et à la réaffectation des lits hospitaliers.", "Les exérèses de cancer colorectal ont connu un déficit cumulé atteignant jusqu'à -15 % en mai 2020.", "Les mastectomies pour cancer du sein ont connu un déficit cumulé atteignant -13 % en juin-juillet 2020.", "La comparaison entre 2021 et 2020 montre une reprise positive de l'activité, mais l'activité de 2021 restait encore inférieure à celle de 2019.", "Il a fallu au moins deux ans pour retrouver le niveau d'activité chirurgicale initial d'avant la pandémie (en 2022)."], "correct": [0, 1, 2, 3, 4], "explanation": "<strong>Réponses exactes : A, B, C, D, E (Toutes les propositions sont exactes !).</strong><br>Tous ces éléments sont détaillés dans les textes et graphiques des pages 9 et 10."}, {"id": 10, "type": "vf", "tag": "II.B. Bilan des hospitalisations et coûts du Covid-19 (2022)", "question": "Vrai ou Faux concernant le bilan chiffré du Covid-19 en 2022 (page 10) :", "statements": [{"text": "Environ 220 000 personnes ont été hospitalisées pour Covid-19 en 2022 (prévalence de 0,32 %).", "answer": true}, {"text": "Un peu plus d'hommes que de femmes ont été hospitalisés pour Covid-19 en 2022.", "answer": true}, {"text": "Les dépenses totales liées aux seules hospitalisations Covid-19 s'élèvent à 1 milliard d'euros en 2022.", "answer": true}, {"text": "En cumulant hospitalisations, soins, prévention, tests PCR, masques et vaccins (dont 7 milliards pour les vaccins), le coût total de la crise atteint 8 à 10 milliards d'euros.", "answer": true}], "explanation": "<strong>Correction : Toutes les affirmations (1, 2, 3, 4) sont Vraies !</strong><br>La dépense moyenne par patient hospitalisé est également indiquée à 6 270 €."}, {"id": 11, "type": "qcm", "tag": "I.A. Chiffres clés du diabète de type 1 et type 2", "question": "Parmi les données chiffrées suivantes issues du tableau comparatif page 3, lesquelles sont exactes ?", "options": ["Diabète de type 1 : incidence de 10 pour 10 000 chez les moins de 15 ans.", "Diabète de type 1 : prévalence de 0,25 %, soit 150 000 à 180 000 personnes.", "Diabète de type 2 : incidence de 200 pour 100 000.", "Diabète de type 2 : prévalence de 4 %, soit 2,5 à 3 millions de personnes.", "Diabète de type 1 : mécanisme lié exclusivement au surpoids et à la sédentarité sans atteinte auto-immune."], "correct": [0, 1, 2, 3], "explanation": "<strong>Réponses exactes : A, B, C, D (4 bonnes réponses).</strong><br>• E est faux : le diabète de type 1 est une <strong>maladie auto-immune</strong> (destruction/suppression de la sécrétion d'insuline)."}, {"id": 12, "type": "qcm", "tag": "I.B. Vieillissement et obésité en France", "question": "Concernant les facteurs explicatifs de la hausse du diabète de type 2 (page 3) :", "options": ["Le vieillissement de la population française est lié à l'arrivée aux âges élevés des générations du baby-boom et à une espérance de vie à 65 ans satisfaisante.", "La surveillance régulière de la prévalence du surpoids et de l'obésité en France a débuté en 1997.", "Le surpoids et l'obésité augmentent le risque de diabète, mais aussi de maladies ostéoarticulaires, de maladies cardiovasculaires et de cancers.", "La sédentarité liée aux métiers actuels touche uniquement les personnes retraitées et épargne les populations jeunes.", "Le dépistage précoce du diabète est essentiel pour enrayer les complications de la maladie."], "correct": [0, 1, 2, 4], "explanation": "<strong>Réponses exactes : A, B, C, E (4 bonnes réponses).</strong><br>• D est faux : le cours précise page 3 que la sédentarité s'explique par nos métiers <strong>« et ce même dans les populations jeunes »</strong>."}, {"id": 13, "type": "cloze", "tag": "I.D. Suivi clinique des patients diabétiques", "question": "Complétez le texte sur le suivi des examens recommandés chez le patient diabétique (page 6) :", "parts": ["Chez les patients diabétiques traités, la consultation dentaire annuelle n'est réalisée que dans ", " % des cas, et la consultation de cardiologie ou ECG dans ", " % des cas. Par ailleurs, la recommandation de réaliser au moins ", " dosages d'HbA1c par an est suivie dans environ 50 % des cas."], "blanks": [{"answers": ["36", "36,2", "36.2"], "placeholder": "pourcentage 1..."}, {"answers": ["35", "35,1", "35.1"], "placeholder": "pourcentage 2..."}, {"answers": ["3", "trois"], "placeholder": "nombre..."}], "explanation": "<strong>Réponses attendues :</strong> 1. <em>36</em> (ou <em>36,2</em>) | 2. <em>35</em> (ou <em>35,1</em>) | 3. <em>3</em> (ou <em>trois</em>)."}, {"id": 14, "type": "qcm", "tag": "II.A. Effectifs hospitalisés pour Covid-19 en 2020 (page 9)", "question": "D'après la pyramide des âges des personnes hospitalisées pour Covid-19 en 2020 (page 9) :", "options": ["L'effectif total des hommes hospitalisés en 2020 (106 135) est supérieur à celui des femmes hospitalisées (92 013).", "L'effectif des hommes admis en soins critiques (27 872) est près du double de celui des femmes (14 074).", "Chez les hommes, le pic d'effectifs hospitalisés s'observe dès la tranche d'âge 70-74 ans.", "Chez les femmes, le pic d'effectifs hospitalisés s'observe plus tardivement, dans la tranche 85-89 ans.", "Les enfants de 0 à 14 ans représentent la majorité des admissions en soins critiques."], "correct": [0, 1, 2, 3], "explanation": "<strong>Réponses exactes : A, B, C, D (4 bonnes réponses).</strong><br>• E est faux : les admissions en soins critiques chez les 0-14 ans sont quasi nulles."}, {"id": 15, "type": "vf", "tag": "II.A. Vaccination et prévention chez le sujet âgé", "question": "Vrai ou Faux concernant la prévention des formes graves infectieuses chez les personnes âgées (page 9) :", "statements": [{"text": "Pour atténuer la vulnérabilité infectieuse liée à la vieillesse, la vaccination contre la grippe et le Covid-19 est fortement recommandée.", "answer": true}, {"text": "La vaccination contre le zona et le pneumocoque fait également partie des vaccinations recommandées chez la personne âgée.", "answer": true}, {"text": "Dans le graphique B page 8, le pourcentage de la population masculine hospitalisée en soins critiques atteint un maximum entre 70 et 80 ans (75-79 ans).", "answer": true}, {"text": "Les comportements à risque plus fréquents chez les hommes contribuent à expliquer leur sur-risque de Covid grave.", "answer": true}], "explanation": "<strong>Correction : Toutes les affirmations (1, 2, 3, 4) sont Vraies !</strong><br>Ces points figurent pages 8 et 9 du livret."}, {"id": 16, "type": "qcm", "tag": "I.D. Comparaison des coûts annuels (Livrets 7 et 10)", "question": "Parmi les données économiques suivantes issues du cours sur le diabète (2022, page 6), lesquelles sont exactes ?", "options": ["Les dépenses totales pour le traitement du diabète en France s'élèvent à plus de 10 milliards d'euros par an.", "La dépense moyenne annuelle par patient diabétique est de 2 350 euros.", "Le diabète touche plus d'hommes que de femmes en France en 2022.", "En Normandie, l'absence de traitement chez environ 17 % des patients diabétiques expose à des pics d'hyperglycémie et des complications graves.", "La prévalence du diabète en France en 2022 est de 25 %."], "correct": [0, 1, 2, 3], "explanation": "<strong>Réponses exactes : A, B, C, D (4 bonnes réponses).</strong><br>• E est faux : la prévalence du diabète en France en 2022 est de <strong>6,3 %</strong> (4,3 millions de personnes)."}, {"id": 17, "type": "qcm", "tag": "I.C. Lecture du graphique Figure 1 (page 4)", "question": "En analysant le graphique de prévalence du diabète déclaré parmi les adultes de 18 à 79 ans (Figure 1, page 4), quelle est l'unique proposition fausse ?", "options": ["Entre 18 et 29 ans, la prévalence est de 0,7 % chez les hommes comme chez les femmes.", "Entre 30 et 39 ans, la prévalence déclarée est légèrement plus élevée chez les femmes (1,6 %) que chez les hommes (1,2 %).", "À partir de 40 ans (tranches 40-49, 50-59, 60-69 et 70-79 ans), la prévalence chez les hommes dépasse systématiquement celle des femmes.", "Entre 60 et 69 ans, la prévalence globale (ensemble) est de 13,6 % (16,2 % chez les hommes et 11,3 % chez les femmes).", "La prévalence du diabète déclaré diminue de moitié entre 50-59 ans et 70-79 ans."], "correct": [4], "explanation": "<strong>Réponse attendue : E (c'est l'unique affirmation fausse !).</strong><br>• E est faux : entre 50-59 ans (8,1 %) et 70-79 ans (19,5 %), la prévalence <strong>plus que double</strong>."}, {"id": 18, "type": "cloze", "tag": "II.B. Conséquences hospitalières du Covid-19", "question": "Complétez le texte expliquant le retard des chirurgies cancérologiques pendant la pandémie (page 9) :", "parts": ["Entre 2020 et 2021, les interventions chirurgicales pour cancer (colorectal, ", ") ont chuté en raison du renoncement aux soins et de la réaffectation des ressources hospitalières liée à la pénurie de ", " hospitaliers. Ces interventions reportées constituent des dommages ", " de la pandémie."], "blanks": [{"answers": ["sein"], "placeholder": "organe..."}, {"answers": ["lits"], "placeholder": "nom 1..."}, {"answers": ["collatéraux", "collateraux"], "placeholder": "adjectif..."}], "explanation": "<strong>Réponses attendues :</strong> 1. <em>sein</em> | 2. <em>lits</em> | 3. <em>collatéraux</em>."}, {"id": 19, "type": "qcm", "tag": "I.D. Examens recommandés - Détails du radar (page 6)", "question": "Quels sont les 6 axes d'examens recommandés représentés sur le graphique en toile d'araignée du suivi des patients diabétiques (page 6) ?", "options": ["≥ 3 dosages HbA1c par an", "≥ 1 dosage de créatinine par an", "≥ 1 dosage d'albuminurie par an", "≥ 1 dosage des lipides par an", "≥ 1 consultation de cardiologie/ECG, ≥ 1 consultation dentaire et ≥ 1 consultation d'ophtalmologie tous les 2 ans"], "correct": [0, 1, 2, 3, 4], "explanation": "<strong>Réponses exactes : A, B, C, D, E (Toutes les propositions sont exactes !).</strong><br>Le graphique en radar comporte bien ces 7 branches au total, toutes citées dans ces propositions."}, {"id": 20, "type": "vf", "tag": "I.C. Situations régionales du diabète (tableau page 5)", "question": "Vrai ou Faux d'après le Tableau 3 de prévalence du diabète déclaré selon la région :", "statements": [{"text": "En métropole, les Hauts-de-France (8,9 %), la Corse (8,4 %) et le Centre-Val de Loire (8,2 %) figurent parmi les régions ayant les taux les plus élevés.", "answer": true}, {"text": "La Normandie et le Grand Est affichent exactement la même prévalence déclarée de 7,8 %.", "answer": true}, {"text": "La Guyane (6,9 %) a une prévalence déclarée plus élevée que la Guadeloupe (13,5 %).", "answer": false}, {"text": "L'enquête nationale sur laquelle repose ce tableau porte sur un échantillon total de 34 940 personnes.", "answer": true}], "explanation": "<strong>Correction :</strong><br>• 1. <strong>Vrai</strong>.<br>• 2. <strong>Vrai</strong> (7,8 % toutes les deux).<br>• 3. <strong>Faux</strong> : 6,9 % < 13,5 %.<br>• 4. <strong>Vrai</strong> (Total n = 34 940)."}, {"id": 21, "type": "qcm", "tag": "I.E. Graphique OCDE (page 7)", "question": "En observant le graphique 3.16 de l'OCDE sur les personnes faisant état d'un problème de santé ou d'une maladie de longue durée par quintile de revenu (page 7) :", "options": ["Dans la quasi-totalité des pays de l'OCDE, la prévalence déclarée est plus élevée dans le quintile de revenu inférieur (losange gris foncé) que dans le quintile de revenu supérieur (losange blanc).", "La France se situe au-dessus de la moyenne OCDE29, avec une prévalence globale autour de 40 %.", "La Finlande et l'Estonie présentent les prévalences globales les plus élevées du graphique.", "L'Italie présente la prévalence déclarée la plus faible du graphique (inférieure à 20 %).", "Dans tous les pays de l'OCDE, les personnes les plus riches déclarent deux fois plus de maladies chroniques que les plus pauvres."], "correct": [0, 1, 2, 3], "explanation": "<strong>Réponses exactes : A, B, C, D (4 bonnes réponses).</strong><br>• E est faux : c'est l'inverse, le quintile de revenu inférieur (plus modeste) déclare systématiquement plus de problèmes de santé chroniques que le quintile supérieur."}, {"id": 22, "type": "qcm", "tag": "II.B. Évolution des actes médicaux (2019-2021)", "question": "Concernant l'évolution du nombre d'actes médicaux (chirurgie, échographie, imagerie) durant la crise sanitaire (page 10) :", "options": ["Entre 2020 et 2019, on observe une diminution du nombre d'actes.", "Entre 2021 et 2020, l'évolution devient positive, témoignant d'une reprise de l'activité.", "Entre 2021 et 2019, l'évolution reste encore négative, montrant que le rattrapage n'était pas complet en 2021.", "Il a fallu au moins deux ans pour récupérer le niveau d'activité initial d'avant crise.", "En 2020, le nombre d'actes chirurgicaux a augmenté de +50 % par rapport à 2019."], "correct": [0, 1, 2, 3], "explanation": "<strong>Réponses exactes : A, B, C, D (4 bonnes réponses).</strong><br>• E est faux : il a fortement diminué en 2020."}, {"id": 23, "type": "cloze", "tag": "I.A. Physiopathologie et prise en charge du diabète", "question": "Complétez le texte comparant les mécanismes et traitements des deux diabètes :", "parts": ["Le diabète de type 1 est dit ", "-dépendant car il résulte d'une destruction ", " des cellules sécrétrices d'insuline. Le diabète de type 2 est dit non insulino-dépendant et se traite initialement par le régime et des ", " oraux."], "blanks": [{"answers": ["insulino"], "placeholder": "préfixe..."}, {"answers": ["auto-immune", "autoimmune", "auto immune"], "placeholder": "adjectif..."}, {"answers": ["antidiabétiques", "antidiabetiques", "anti-diabétiques", "anti-diabetiques"], "placeholder": "médicaments..."}], "explanation": "<strong>Réponses attendues :</strong> 1. <em>insulino</em> | 2. <em>auto-immune</em> | 3. <em>antidiabétiques</em>."}, {"id": 24, "type": "qcm", "tag": "I.C. Normandie - Indicateurs de santé", "question": "Quelle est l'unique proposition exacte concernant la région Normandie dans ce livret (pages 5 et 7) ?", "options": ["La Normandie est la région française ayant la plus faible prévalence de surpoids et d'obésité.", "La Normandie est la 3e région française où la prévalence du surpoids/obésité est la plus élevée, et sa prévalence de diabète déclaré (7,8 %) dépasse la moyenne nationale (7,1 %).", "En Normandie, la prévalence du diabète est deux fois plus élevée chez les femmes que chez les hommes.", "En Normandie, 100 % des personnes diabétiques sont traitées par insuline.", "Les indicateurs de santé en Normandie sont tous nettement supérieurs à la moyenne nationale."], "correct": [1], "explanation": "<strong>Réponse exacte : B (1 seule bonne réponse).</strong><br>• A et E sont faux : la majorité des indicateurs de santé normands sont inférieurs (dégradés) par rapport à la moyenne nationale, et la Normandie est 3e pour le surpoids/obésité.<br>• C est faux : c'est chez les <strong>hommes normands</strong> que la prévalence est quasiment le double de celle des femmes.<br>• D est faux : 83,5 % sont traités pharmacologiquement (et pas uniquement par insuline)."}, {"id": 25, "type": "vf", "tag": "Synthèse générale - Livret 10", "question": "Vrai ou Faux de synthèse sur l'ensemble du livret 10 :", "statements": [{"text": "Le diabète de type 2 représente 90 % de l'ensemble des cas de diabète.", "answer": true}, {"text": "En France, en 2022, le diabète coûte plus de 10 milliards d'euros par an à la collectivité.", "answer": true}, {"text": "Le « Covid long » est la seule forme sous laquelle le Covid-19 est considéré comme une pathologie chronique altérant durablement la qualité de vie.", "answer": true}, {"text": "Chez les patients diabétiques traités, le dosage annuel d'albuminurie est mieux suivi (84 %) que celui de la créatinine (30 %).", "answer": false}], "explanation": "<strong>Correction :</strong><br>• 1. <strong>Vrai</strong>.<br>• 2. <strong>Vrai</strong>.<br>• 3. <strong>Vrai</strong>.<br>• 4. <strong>Faux</strong> : c'est l'inverse ! La <strong>créatinine</strong> est suivie à ~84 % et l'<strong>albuminurie</strong> à ~30 %."}];
+
+function renderQuiz() {
+    const container = document.getElementById('quizContainer');
+    container.innerHTML = '';
+
+    questions.forEach((q, qIndex) => {
+        const card = document.createElement('div');
+        card.className = 'qcm-card';
+        card.id = `qcm-${qIndex}`;
+
+        let typeLabel = '';
+        if (q.type === 'qcm') typeLabel = 'QCM (choix multiples)';
+        else if (q.type === 'vf') typeLabel = 'Vrai / Faux';
+        else if (q.type === 'cloze') typeLabel = 'Texte à trous';
+
+        let bodyHtml = '';
+
+        if (q.type === 'qcm') {
+            const letters = ['A', 'B', 'C', 'D', 'E'];
+            let optionsHtml = '';
+            q.options.forEach((opt, optIndex) => {
+                optionsHtml += `
+                    <label class="option-label" id="label-${qIndex}-${optIndex}">
+                        <input type="checkbox" name="q${qIndex}" value="${optIndex}">
+                        <span class="option-letter">${letters[optIndex]}.</span>
+                        <span>${opt}</span>
+                    </label>
+                `;
+            });
+            bodyHtml = `<div class="options-list">${optionsHtml}</div>`;
+        } 
+        else if (q.type === 'vf') {
+            let rowsHtml = '';
+            q.statements.forEach((stmt, sIndex) => {
+                rowsHtml += `
+                    <div class="vf-row" id="vf-row-${qIndex}-${sIndex}">
+                        <div class="vf-statement"><strong>${sIndex + 1}.</strong> ${stmt.text}</div>
+                        <div class="vf-choices">
+                            <label>
+                                <input type="radio" name="vf-${qIndex}-${sIndex}" value="true"> Vrai
+                            </label>
+                            <label>
+                                <input type="radio" name="vf-${qIndex}-${sIndex}" value="false"> Faux
+                            </label>
+                        </div>
+                    </div>
+                `;
+            });
+            bodyHtml = `<div class="options-list">${rowsHtml}</div>`;
+        } 
+        else if (q.type === 'cloze') {
+            let clozeHtml = '<div class="cloze-container">';
+            q.parts.forEach((part, pIndex) => {
+                clozeHtml += part;
+                if (pIndex < q.blanks.length) {
+                    clozeHtml += `<input type="text" class="cloze-input" id="cloze-${qIndex}-${pIndex}" placeholder="${q.blanks[pIndex].placeholder}" autocomplete="off"><span id="cloze-hint-${qIndex}-${pIndex}"></span>`;
+                }
+            });
+            clozeHtml += '</div>';
+            bodyHtml = clozeHtml;
+        }
+
+        card.innerHTML = `
+            <div class="qcm-header">
+                <div>
+                    <span class="qcm-num">Question ${q.id} / 25</span>
+                    <span class="qcm-type-badge">${typeLabel}</span>
+                    <span id="badge-${qIndex}"></span>
+                </div>
+                <span class="qcm-tag">${q.tag}</span>
+            </div>
+            <div class="qcm-question">${q.question}</div>
+            ${bodyHtml}
+            <div class="correction-box" id="corr-${qIndex}">
+                <div class="correction-title">Correction détaillée :</div>
+                <div>${q.explanation}</div>
+            </div>
+        `;
+        container.appendChild(card);
+    });
+}
+
+function normalizeText(str) {
+    return str
+        .toLowerCase()
+        .trim()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/['’\-]/g, " ");
+}
+
+function gradeQuiz() {
+    let totalScore = 0;
+
+    questions.forEach((q, qIndex) => {
+        let qScore = 0;
+        let badgeClass = 'badge-zero';
+        let badgeText = '0 / 1 pt';
+
+        if (q.type === 'qcm') {
+            const checkboxes = document.querySelectorAll(`input[name="q${qIndex}"]`);
+            const selected = [];
+            checkboxes.forEach((cb, idx) => {
+                if (cb.checked) selected.push(idx);
+                cb.disabled = true;
+            });
+
+            let errors = 0;
+            for (let i = 0; i < q.options.length; i++) {
+                const label = document.getElementById(`label-${qIndex}-${i}`);
+                label.classList.remove('correct', 'wrong', 'missed');
+
+                const isCorrect = q.correct.includes(i);
+                const isSelected = selected.includes(i);
+
+                if (isCorrect && isSelected) {
+                    label.classList.add('correct');
+                } else if (!isCorrect && isSelected) {
+                    label.classList.add('wrong');
+                    errors++;
+                } else if (isCorrect && !isSelected) {
+                    label.classList.add('missed');
+                    errors++;
+                }
+            }
+
+            if (errors === 0) {
+                qScore = 1;
+                badgeClass = 'badge-perfect';
+                badgeText = '1 / 1 pt';
+            } else if (errors === 1) {
+                qScore = 0.5;
+                badgeClass = 'badge-partial';
+                badgeText = '0,5 / 1 pt (1 discordance)';
+            } else if (errors === 2) {
+                qScore = 0.2;
+                badgeClass = 'badge-partial';
+                badgeText = '0,2 / 1 pt (2 discordances)';
+            } else {
+                qScore = 0;
+                badgeClass = 'badge-zero';
+                badgeText = `0 / 1 pt (${errors} discordances)`;
+            }
+        }
+        else if (q.type === 'vf') {
+            let correctCount = 0;
+            q.statements.forEach((stmt, sIndex) => {
+                const radios = document.querySelectorAll(`input[name="vf-${qIndex}-${sIndex}"]`);
+                let userVal = null;
+                radios.forEach(r => {
+                    if (r.checked) userVal = (r.value === 'true');
+                    r.disabled = true;
+                });
+
+                const row = document.getElementById(`vf-row-${qIndex}-${sIndex}`);
+                row.classList.remove('correct', 'wrong');
+
+                if (userVal === stmt.answer) {
+                    row.classList.add('correct');
+                    correctCount++;
+                } else {
+                    row.classList.add('wrong');
+                }
+            });
+
+            qScore = correctCount / q.statements.length;
+            if (qScore === 1) {
+                badgeClass = 'badge-perfect';
+                badgeText = '1 / 1 pt';
+            } else if (qScore > 0) {
+                badgeClass = 'badge-partial';
+                badgeText = `${qScore.toFixed(2).replace('.', ',')} / 1 pt (${correctCount}/${q.statements.length})`;
+            } else {
+                badgeClass = 'badge-zero';
+                badgeText = `0 / 1 pt (0/${q.statements.length})`;
+            }
+        }
+        else if (q.type === 'cloze') {
+            let correctBlanks = 0;
+            q.blanks.forEach((blank, bIndex) => {
+                const input = document.getElementById(`cloze-${qIndex}-${bIndex}`);
+                const hint = document.getElementById(`cloze-hint-${qIndex}-${bIndex}`);
+                input.disabled = true;
+
+                const userNorm = normalizeText(input.value);
+                const acceptedNorms = blank.answers.map(a => normalizeText(a));
+
+                if (userNorm !== "" && acceptedNorms.includes(userNorm)) {
+                    input.classList.add('correct');
+                    correctBlanks++;
+                } else {
+                    input.classList.add('wrong');
+                    hint.innerHTML = `<span class="cloze-answer-hint">${blank.answers[0]}</span>`;
+                }
+            });
+
+            qScore = correctBlanks / q.blanks.length;
+            if (qScore === 1) {
+                badgeClass = 'badge-perfect';
+                badgeText = '1 / 1 pt';
+            } else if (qScore > 0) {
+                badgeClass = 'badge-partial';
+                badgeText = `${qScore.toFixed(2).replace('.', ',')} / 1 pt (${correctBlanks}/${q.blanks.length})`;
+            } else {
+                badgeClass = 'badge-zero';
+                badgeText = `0 / 1 pt (0/${q.blanks.length})`;
+            }
+        }
+
+        totalScore += qScore;
+
+        const badge = document.getElementById(`badge-${qIndex}`);
+        badge.className = `result-badge ${badgeClass}`;
+        badge.textContent = badgeText;
+
+        document.getElementById(`corr-${qIndex}`).classList.add('visible');
+    });
+
+    document.getElementById('scoreDisplay').textContent = `Note : ${totalScore.toFixed(2).replace(/\.00$/, '').replace('.', ',')} / 25`;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function resetQuiz() {
+    document.getElementById('scoreDisplay').textContent = 'Note : -- / 25';
+    renderQuiz();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+renderQuiz();
+</script>
+
+</body>
+</html>

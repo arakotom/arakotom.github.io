@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QCM UE11 (Série 2) - Les Maladies Chroniques (LAS/PASS)</title>
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --primary-light: #eff6ff;
+            --secondary: #0f766e;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #1e293b;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --correct-bg: #dcfce7;
+            --correct-border: #16a34a;
+            --correct-text: #14532d;
+            --wrong-bg: #fee2e2;
+            --wrong-border: #dc2626;
+            --wrong-text: #7f1d1d;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            padding: 20px;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        header {
+            background: linear-gradient(135deg, var(--primary), #1d4ed8);
+            color: white;
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        header h1 {
+            font-size: 1.75rem;
+            margin-bottom: 8px;
+        }
+        header p {
+            font-size: 0.95rem;
+            opacity: 0.9;
+        }
+        .controls-bar {
+            position: sticky;
+            top: 10px;
+            z-index: 100;
+            background: var(--card);
+            padding: 15px 20px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .score-display {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: var(--primary);
+        }
+        .btn-group {
+            display: flex;
+            gap: 10px;
+        }
+        button {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: all 0.2s;
+        }
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+        .btn-primary:hover {
+            background-color: #1e40af;
+        }
+        .btn-secondary {
+            background-color: #e2e8f0;
+            color: var(--text);
+        }
+        .btn-secondary:hover {
+            background-color: #cbd5e1;
+        }
+        .qcm-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .qcm-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .qcm-num {
+            background: var(--primary-light);
+            color: var(--primary);
+            font-weight: 700;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+        }
+        .qcm-type-badge {
+            background: #f1f5f9;
+            color: #475569;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.78rem;
+            margin-left: 6px;
+        }
+        .qcm-tag {
+            color: var(--muted);
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        .qcm-question {
+            font-size: 1.05rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .option-label {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 12px 15px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.15s, border-color 0.15s;
+        }
+        .option-label:hover {
+            background-color: #f1f5f9;
+        }
+        .option-label input[type="checkbox"],
+        .option-label input[type="radio"] {
+            margin-top: 4px;
+            width: 17px;
+            height: 17px;
+            accent-color: var(--primary);
+            cursor: pointer;
+        }
+        .option-letter {
+            font-weight: 700;
+            color: var(--primary);
+            min-width: 20px;
+        }
+        .option-label.correct {
+            background-color: var(--correct-bg);
+            border-color: var(--correct-border);
+            color: var(--correct-text);
+        }
+        .option-label.wrong {
+            background-color: var(--wrong-bg);
+            border-color: var(--wrong-border);
+            color: var(--wrong-text);
+        }
+        .option-label.missed {
+            border: 2px dashed var(--correct-border);
+            background-color: #f0fdf4;
+        }
+        .cloze-container {
+            font-size: 1.02rem;
+            line-height: 2;
+            background: #f8fafc;
+            padding: 18px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+        .cloze-input {
+            padding: 4px 10px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 0.98rem;
+            font-weight: 600;
+            color: var(--primary);
+            background: white;
+            width: 190px;
+            margin: 0 4px;
+            transition: all 0.2s;
+        }
+        .cloze-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.1);
+        }
+        .cloze-input.correct {
+            background-color: var(--correct-bg);
+            border-color: var(--correct-border);
+            color: var(--correct-text);
+        }
+        .cloze-input.wrong {
+            background-color: var(--wrong-bg);
+            border-color: var(--wrong-border);
+            color: var(--wrong-text);
+        }
+        .cloze-answer-hint {
+            display: inline-block;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--correct-text);
+            background: var(--correct-bg);
+            padding: 1px 8px;
+            border-radius: 4px;
+            margin-left: 4px;
+        }
+        .vf-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 15px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        .vf-row.correct {
+            background-color: var(--correct-bg);
+            border-color: var(--correct-border);
+            color: var(--correct-text);
+        }
+        .vf-row.wrong {
+            background-color: var(--wrong-bg);
+            border-color: var(--wrong-border);
+            color: var(--wrong-text);
+        }
+        .vf-statement {
+            flex: 1;
+            min-width: 240px;
+        }
+        .vf-choices {
+            display: flex;
+            gap: 12px;
+        }
+        .vf-choices label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            padding: 5px 12px;
+            border-radius: 6px;
+            background: rgba(255,255,255,0.7);
+            border: 1px solid #cbd5e1;
+        }
+        .correction-box {
+            display: none;
+            margin-top: 16px;
+            padding: 15px;
+            background-color: #f8fafc;
+            border-left: 4px solid var(--secondary);
+            border-radius: 6px;
+            font-size: 0.92rem;
+        }
+        .correction-box.visible {
+            display: block;
+        }
+        .correction-title {
+            font-weight: 700;
+            color: var(--secondary);
+            margin-bottom: 6px;
+        }
+        .result-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            margin-left: 8px;
+        }
+        .badge-perfect { background: #dcfce7; color: #166534; }
+        .badge-partial { background: #fef3c7; color: #92400e; }
+        .badge-zero { background: #fee2e2; color: #991b1b; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>UE11 Sciences Humaines et Sociales — Les Maladies Chroniques, Partie 1 (Série 2)</h1>
+        <p>Entraînement inédit (25 questions : QCM à nombre variable de bonnes réponses, Vrai/Faux et Textes à trous)</p>
+    </header>
+
+    <div class="controls-bar">
+        <div class="score-display" id="scoreDisplay">Note : -- / 25</div>
+        <div class="btn-group">
+            <button class="btn-secondary" onclick="resetQuiz()">Réinitialiser</button>
+            <button class="btn-primary" onclick="gradeQuiz()">Corriger le devoir</button>
+        </div>
+    </div>
+
+    <div id="quizContainer"></div>
+</div>
+
+<script>
+const questions = [{"id": 1, "type": "qcm", "tag": "I. Maladies chroniques - Système de soins et définition", "question": "Concernant le poids des maladies chroniques sur le système de soins français et leur définition :", "options": ["Le système de protection sociale français permet aujourd'hui de garantir l'accès aux soins pour tous les patients atteints de maladies chroniques.", "Le système de soins doit financer à la fois la prise en charge habituelle et la prise en charge des complications des maladies chroniques.", "Selon le HCSP, une maladie chronique comporte obligatoirement les trois types de retentissement sur la vie quotidienne simultanément.", "Le retentissement selon le HCSP peut consister en la nécessité de soins médicaux ou paramédicaux, d'une aide psychologique ou d'une surveillance particulière.", "Le vieillissement de la population française entraîne une augmentation annuelle des dépenses de santé."], "correct": [0, 1, 3, 4], "explanation": "<strong>Réponses exactes : A, B, D, E (4 bonnes réponses).</strong><br>• C est faux : le HCSP précise qu'il faut un retentissement comportant <strong>au moins l'un des trois éléments</strong> (et non les trois obligatoirement)."}, {"id": 2, "type": "vf", "tag": "I.B. Déterminants et prévention", "question": "Vrai ou Faux concernant les déterminants des maladies chroniques (page 4) :", "statements": [{"text": "La mondialisation et l'urbanisation font partie des déterminants socioéconomiques, culturels, politiques et environnementaux sous-jacents.", "answer": true}, {"text": "Le statut immunitaire et hormonal fait partie des facteurs de risque modifiables par l'éducation à la santé.", "answer": false}, {"text": "La lipidémie anormale (excès de graisse dans le sang) est classée parmi les facteurs de risque intermédiaires.", "answer": true}, {"text": "Les stratégies de prévention ciblent prioritairement les facteurs de risque modifiables.", "answer": true}], "explanation": "<strong>Correction :</strong><br>• 1. <strong>Vrai</strong>.<br>• 2. <strong>Faux</strong> : le statut immunitaire et hormonal est classé parmi les <strong>facteurs de risque non modifiables</strong>.<br>• 3. <strong>Vrai</strong>.<br>• 4. <strong>Vrai</strong>."}, {"id": 3, "type": "qcm", "tag": "I.C. & I.D. Santé perçue et polypathologie", "question": "À propos de l'état de santé perçu et du patient polypathologique :", "options": ["Plus on vieillit, plus on perçoit son état de santé comme étant moins bon, principalement en raison de l'apparition de pathologies chroniques entre 50 et 60 ans.", "Le patient polypathologique présente plusieurs pathologies simultanément (ex : diabète, syndrome métabolique, HTA, arthrose, apnées du sommeil...).", "Chez le patient polypathologique, il faut traiter chaque pathologie individuellement tout en évitant les interactions médicamenteuses.", "À partir de 75 ans, les femmes cumulent plus souvent au moins trois pathologies (26 %) que les hommes (17 %).", "L'apparition de maladies chroniques limite la qualité de vie."], "correct": [0, 1, 2, 4], "explanation": "<strong>Réponses exactes : A, B, C, E (4 bonnes réponses).</strong><br>• D est faux : les chiffres sont inversés ! À partir de 75 ans, <strong>17 % des femmes et 26 % des hommes</strong> cumulent au moins trois pathologies."}, {"id": 4, "type": "cloze", "tag": "I. Inégalités sociales de santé", "question": "Complétez le texte sur les inégalités sociales face aux maladies chroniques en France :", "parts": ["Les inégalités sociales de santé montrent un ", " social très marqué entre les 10 % les plus modestes (premier ", ") et les 10 % les plus aisés. Ainsi, à âge et sexe comparables, les plus modestes développent ", " fois plus de diabète que les plus aisés."], "blanks": [{"answers": ["gradient"], "placeholder": "nom 1..."}, {"answers": ["dixième", "dixieme", "décile", "decile"], "placeholder": "nom 2..."}, {"answers": ["2,8", "2.8", "2,79", "2.79"], "placeholder": "nombre..."}], "explanation": "<strong>Réponses attendues :</strong> 1. <em>gradient</em> | 2. <em>dixième</em> (ou <em>décile</em>) | 3. <em>2,8</em> (ou <em>2,79</em>)."}, {"id": 5, "type": "qcm", "tag": "I. Comparaisons entre ouvriers et cadres", "question": "Concernant le ratio d'incidences standardisées entre ouvriers et cadres selon la catégorie de maladie (page 8) :", "options": ["Les ouvriers ont 2 fois plus de risque de développer des maladies psychiatriques que les cadres.", "Les ouvriers ont 1,8 fois plus de risque de développer un diabète que les cadres.", "Les ouvriers ont 1,5 fois plus de risque de développer une maladie neurologique/dégénérative ou une maladie du foie ou du pancréas.", "Les ouvriers ont 1,3 fois plus de risque de développer une maladie cardio-neuro-vasculaire.", "Les écarts observés entre ouvriers et cadres du même âge illustrent parfaitement les inégalités sociales de santé en France."], "correct": [0, 1, 2, 3, 4], "explanation": "<strong>Réponses exactes : A, B, C, D, E (Toutes les propositions sont exactes !).</strong><br>Tous ces ratios et analyses sont directement issus des pages 8 et 10 du livret."}, {"id": 6, "type": "qcm", "tag": "I. Évolution des maladies chroniques en Europe", "question": "Concernant le classement des pathologies non transmissibles en Europe de l'Ouest chez les plus de 70 ans entre 1990 et 2017 (page 11) :", "options": ["Les maladies cardiovasculaires ischémiques occupent la 1ère place en 1990 comme en 2017.", "La maladie d'Alzheimer est passée de la 3ème place en 1990 à la 2ème place en 2017 (devant les AVC).", "La bronchopneumopathie chronique obstructive (COPD / bronchite chronique) occupe le 4ème rang en 1990 et en 2017.", "Globalement, la hiérarchie de la plupart des maladies chroniques est relativement stable au cours des années.", "Le diabète et le cancer du poumon ont complètement disparu des 10 premières pathologies en 2017."], "correct": [0, 1, 2, 3], "explanation": "<strong>Réponses exactes : A, B, C, D (4 bonnes réponses).</strong><br>• E est faux : en 2017, le diabète est 5ème et le cancer du poumon est 6ème."}, {"id": 7, "type": "vf", "tag": "II.A. & II.B. Cancers en France - Données démographiques", "question": "Vrai ou Faux concernant l'épidémiologie des cancers en France :", "statements": [{"text": "Le taux de mortalité standardisé par cancer est plus élevé chez l'homme (123,8 / 100 000) que chez la femme (72 / 100 000).", "answer": true}, {"text": "Actuellement, les femmes ont tendance à adopter les comportements à risque des hommes (tabac, alcool).", "answer": true}, {"text": "L'âge médian au diagnostic de cancer est de 68 ans chez les hommes et 67 ans chez les femmes.", "answer": true}, {"text": "L'augmentation de la prévalence totale des cancers (3,8 millions en 2017) est uniquement due à l'échec des traitements.", "answer": false}], "explanation": "<strong>Correction :</strong><br>• 1. <strong>Vrai</strong>.<br>• 2. <strong>Vrai</strong>.<br>• 3. <strong>Vrai</strong>.<br>• 4. <strong>Faux</strong> : cette hausse est liée à l'augmentation du nombre de nouveaux cas (vieillissement) ET à <strong>l'amélioration de la survie</strong> des patients."}, {"id": 8, "type": "qcm", "tag": "II.B. Incidence des cancers selon le sexe (2018)", "question": "Parmi les associations suivantes concernant l'incidence des cancers en France en 2018 (page 13), lesquelles sont exactes ?", "options": ["1er cancer chez l'homme : Prostate (25 % des nouveaux cas masculins, 50 000 cas).", "2ème cancer chez l'homme : Poumon (15 %, 31 000 cas), suivi du cancer colorectal en 3ème position (11 %, 23 000 cas).", "1er cancer chez la femme : Sein (33 % des nouveaux cas féminins, 59 000 cas).", "2ème cancer chez la femme : Colorectal (11 %, 20 000 cas), suivi du cancer du poumon en 3ème position (5 %, 15 000 cas).", "Chez la femme, le cancer du poumon présente une incidence en baisse rapide de -5 % par an."], "correct": [0, 1, 2, 3], "explanation": "<strong>Réponses exactes : A, B, C, D (4 bonnes réponses).</strong><br>• E est faux : chez la femme, le cancer du poumon a au contraire une <strong>incidence en hausse de +5 %</strong>, constituant un défi majeur de prévention."}, {"id": 9, "type": "cloze", "tag": "II.D. Facteurs de risque cancéreux", "question": "Complétez le texte sur les agents infectieux et environnementaux favorisant le cancer (graphique page 14) :", "parts": ["Parmi les agents infectieux impliqués dans les cancers figurent le ", " (col utérin...), la bactérie ", " (estomac), ainsi que les virus des hépatites B et C. Parmi les expositions physiques, les ", " (rayonnement solaire et cabines de bronzage) et le radon sont également des facteurs reconnus."], "blanks": [{"answers": ["papillomavirus", "HPV"], "placeholder": "virus..."}, {"answers": ["Helicobacter pylori", "helicobacter pylori"], "placeholder": "bactérie..."}, {"answers": ["UV", "ultraviolets", "rayons UV"], "placeholder": "rayonnement..."}], "explanation": "<strong>Réponses attendues :</strong> 1. <em>papillomavirus</em> | 2. <em>Helicobacter pylori</em> | 3. <em>UV</em>."}, {"id": 10, "type": "qcm", "tag": "III. Maladies cardiovasculaires - Hiérarchie et causes", "question": "Concernant les trois principales pathologies cardiovasculaires responsables de décès en France (page 15) :", "options": ["Les cardiopathies ischémiques (infarctus du myocarde principalement) représentent 27,1 % des décès par MCV.", "Les accidents vasculaires cérébraux (AVC) représentent 6,4 % des décès par MCV.", "L'insuffisance cardiaque chronique est un syndrome hétérogène pouvant compliquer des cardiopathies ischémiques, valvulaires ou une HTA.", "Les cardiopathies ischémiques sont communément appelées « angine de poitrine ».", "Le tabagisme, l'hypercholestérolémie, le diabète, l'obésité, l'HTA, le stress et la sédentarité sont des facteurs de risque de cardiopathie ischémique."], "correct": [0, 1, 2, 3, 4], "explanation": "<strong>Réponses exactes : A, B, C, D, E (Toutes les propositions sont exactes !).</strong><br>Tous ces éléments sont détaillés page 15 du livret."}, {"id": 11, "type": "qcm", "tag": "III.A. Cardiopathies ischémiques - Disparités régionales", "question": "Concernant la répartition géographique des cardiopathies ischémiques en France (page 16) :", "options": ["Les taux d'hospitalisation sont légèrement plus faibles dans certaines régions de l'ouest et légèrement plus élevés dans certaines régions de l'est, sans grandes disparités globales.", "La mortalité par cardiopathie ischémique est particulièrement élevée dans les régions du nord-ouest (Hauts-de-France, Normandie, Bretagne).", "Entre 2002 et 2014, les hospitalisations pour cardiopathie ischémique ont diminué de -22 % chez les femmes de plus de 65 ans.", "Entre 2000 et 2013, la mortalité par cardiopathie ischémique a diminué grâce aux progrès thérapeutiques.", "Les personnes de moins de 65 ans ne sont jamais hospitalisées pour cardiopathie ischémique."], "correct": [0, 1, 2, 3], "explanation": "<strong>Réponses exactes : A, B, C, D (4 bonnes réponses).</strong><br>• E est faux : les courbes page 16 montrent bien des hospitalisations chez les hommes et femmes de moins de 65 ans (taux en baisse de -16 % et -5 % respectivement)."}, {"id": 12, "type": "vf", "tag": "III.B. Accidents vasculaires cérébraux (AVC)", "question": "Vrai ou Faux concernant les AVC en France :", "statements": [{"text": "Entre 2002 et 2014, les hospitalisations pour AVC chez les plus de 65 ans ont fortement augmenté de +50 %.", "answer": false}, {"text": "Entre 2002 et 2014, les hospitalisations pour AVC chez les moins de 65 ans ont augmenté d'environ +20 % (+19,9 % chez les hommes et +20,2 % chez les femmes).", "answer": true}, {"text": "La baisse de la mortalité par AVC depuis les années 2000 s'explique par de nouvelles molécules et de meilleurs protocoles de soins.", "answer": true}, {"text": "Les AVC constituent une cause majeure à la fois de mortalité et de handicaps.", "answer": true}], "explanation": "<strong>Correction :</strong><br>• 1. <strong>Faux</strong> : chez les plus de 65 ans, les hospitalisations ont <strong>faiblement diminué</strong> (-8,5 % chez les hommes et -7,1 % chez les femmes).<br>• 2. <strong>Vrai</strong>.<br>• 3. <strong>Vrai</strong>.<br>• 4. <strong>Vrai</strong>."}, {"id": 13, "type": "qcm", "tag": "III.C. Évolution récente de l'HTA (2019-2024)", "question": "Concernant l'évolution de la prévalence de l'hypertension artérielle (HTA) entre 2019 et 2024 en France (page 20) :", "options": ["Entre 2019 et 2024, la prévalence de l'HTA a augmenté aussi bien chez les hommes que chez les femmes.", "Chez les hommes, la prévalence est passée de 19,4 % en 2019 à 22,7 % en 2024.", "Chez les femmes, la prévalence est passée de 20,5 % en 2019 à 21,1 % en 2024.", "En Normandie, 25 % des adultes de 18 à 79 ans déclarent avoir une HTA.", "En Normandie, 100 % des personnes déclarant une HTA prennent quotidiennement un traitement antihypertenseur."], "correct": [0, 1, 2, 3], "explanation": "<strong>Réponses exactes : A, B, C, D (4 bonnes réponses).</strong><br>• E est faux : en Normandie, <strong>21,4 % des personnes se déclarant hypertendues ne prennent pas de traitement antihypertenseur</strong>."}, {"id": 14, "type": "cloze", "tag": "II.A. Mortalité des cancers par sexe", "question": "Complétez le texte sur les principales localisations responsables de décès par cancer en France (2018) :", "parts": ["En 2018, on recense 157 400 décès par cancer en France. Chez l'homme, le cancer le plus meurtrier est le cancer du ", " (25 %), suivi du cancer ", " (10 %). Chez la femme, le cancer le plus meurtrier est le cancer du ", " (18 %), suivi du cancer du poumon (15 %)."], "blanks": [{"answers": ["poumon"], "placeholder": "organe 1..."}, {"answers": ["colorectal", "du côlon", "du colon"], "placeholder": "localisation 2..."}, {"answers": ["sein"], "placeholder": "organe 3..."}], "explanation": "<strong>Réponses attendues :</strong> 1. <em>poumon</em> | 2. <em>colorectal</em> | 3. <em>sein</em>."}, {"id": 15, "type": "qcm", "tag": "I.C. Comparaisons européennes (tableau page 9)", "question": "D'après le tableau comparatif de l'état de santé déclaré en Europe en 2014 (page 9) :", "options": ["En Irlande (82,5 %) et en Suède (80,1 %), plus de 80 % de la population se déclare en bonne ou très bonne santé.", "En Lituanie (44,9 %), Lettonie (45,8 %) et Portugal (45,9 %), moins de la moitié de la population se déclare en bonne ou très bonne santé.", "En France, 37,1 % de la population déclare une maladie chronique.", "Les chiffres sont strictement identiques dans tous les pays de l'Union européenne.", "En France, 68,1 % se déclarent en bonne ou très bonne santé."], "correct": [0, 1, 2, 4], "explanation": "<strong>Réponses exactes : A, B, C, E (4 bonnes réponses).</strong><br>• D est faux : le cours conclut justement qu'<strong>on observe d'importantes différences selon les pays</strong>."}, {"id": 16, "type": "qcm", "tag": "II.D. Nombre de cancers liés aux 4 facteurs majeurs", "question": "Parmi les associations suivantes entre un facteur de risque et le nombre de localisations cancéreuses différentes dans lesquelles il est impliqué (page 14), lesquelles sont exactes ?", "options": ["Tabac : impliqué dans 17 cancers différents.", "Surpoids et obésité : impliqués dans 14 cancers différents.", "Alcool : impliqué dans 8 cancers différents.", "Alimentation déséquilibrée : impliquée dans 2 cancers différents (poumon, côlon-rectum).", "Tabac : responsable de 40 000 morts par an (et alcool de 72 000 morts par an)."], "correct": [0, 1, 2, 3], "explanation": "<strong>Réponses exactes : A, B, C, D (4 bonnes réponses).</strong><br>• E est faux : les chiffres de mortalité sont inversés ! Le <strong>tabac cause 72 000 morts/an</strong> et l'<strong>alcool cause 40 000 morts/an</strong>."}, {"id": 17, "type": "vf", "tag": "I.D. Enjeux humains et économiques", "question": "Vrai ou Faux sur les enjeux des maladies chroniques au XXIe siècle (page 5) :", "statements": [{"text": "Les maladies chroniques accélèrent le vieillissement et augmentent la mortalité prématurée.", "answer": true}, {"text": "Les maladies chroniques sont souvent interconnectées et engendrent des complications multiples.", "answer": true}, {"text": "L'augmentation des dépenses de santé liées aux maladies chroniques pèse sur l'emploi et le PIB du pays.", "answer": true}, {"text": "L'OMS, l'ONU et le Conseil de l'Union européenne ont tous souligné la nécessité de prioriser la prévention et l'amélioration des soins.", "answer": true}], "explanation": "<strong>Correction : Toutes les affirmations (1, 2, 3, 4) sont Vraies !</strong><br>Ces éléments sont détaillés dans la section I.D page 5."}, {"id": 18, "type": "qcm", "tag": "I.C. État de santé selon la CSP (2013)", "question": "En analysant le tableau de l'état de santé selon la CSP en 2013 (page 10) :", "options": ["Les cadres et professions intellectuelles supérieures ont à la fois la meilleure santé perçue (98,8 % au moins en assez bonne santé) et le plus faible taux de limitation d'activité (10,4 %).", "Parmi les actifs, les ouvriers (94,2 %) et les agriculteurs exploitants (94,4 %) ont les proportions les plus faibles de personnes se déclarant au moins en assez bonne santé.", "Les retraités présentent le taux le plus élevé de limitation d'activité (45,2 %).", "Les artisans, commerçants et chefs d'entreprise déclarent un taux de maladie chronique (21,5 %) inférieur à celui des employés (28,7 %).", "Les ouvriers ont exactement le même taux de limitation d'activité que les cadres (10,4 %)."], "correct": [0, 1, 2, 3], "explanation": "<strong>Réponses exactes : A, B, C, D (4 bonnes réponses).</strong><br>• E est faux : le taux de limitation d'activité des ouvriers est de <strong>18,4 %</strong> (presque le double de celui des cadres)."}, {"id": 19, "type": "cloze", "tag": "III.A. Cardiopathies ischémiques - Physiopathologie", "question": "Complétez le texte définissant les cardiopathies ischémiques :", "parts": ["Les cardiopathies ischémiques sont dues à une insuffisance des apports en ", " au muscle cardiaque, causée par le développement de l'", " au niveau d'une ou plusieurs artères ", "."], "blanks": [{"answers": ["oxygène", "oxygene", "O2"], "placeholder": "gaz..."}, {"answers": ["athérosclérose", "atherosclerose"], "placeholder": "lésion..."}, {"answers": ["coronaires", "coronaire"], "placeholder": "artères..."}], "explanation": "<strong>Réponses attendues :</strong> 1. <em>oxygène</em> | 2. <em>athérosclérose</em> | 3. <em>coronaires</em>."}, {"id": 20, "type": "qcm", "tag": "III.C. Carte régionale de l'HTA en France (page 19)", "question": "D'après la carte de la proportion d'adultes de 18-79 ans déclarant une HTA selon la région (page 19), quelles régions ont une prévalence significativement supérieure aux autres régions ?", "options": ["Les Hauts-de-France (25,9 %)", "Le Grand-Est (24,9 %)", "La Guadeloupe (27,7 %) et la Martinique (30,5 %)", "La Guyane (23,3 %) et La Réunion (23,5 %)", "L'Auvergne-Rhône-Alpes (19,9 %)"], "correct": [0, 1, 2, 3], "explanation": "<strong>Réponses exactes : A, B, C, D (4 bonnes réponses).</strong><br>Sur la carte page 19, ces régions sont colorées en bleu foncé (« Supérieure aux autres régions »), tandis que l'Auvergne-Rhône-Alpes (19,9 %) est colorée en bleu clair (« Inférieure aux autres régions »)."}, {"id": 21, "type": "qcm", "tag": "II.A. Progrès thérapeutiques en cancérologie", "question": "Quelles innovations thérapeutiques sont citées page 12 pour expliquer la diminution globale de la mortalité par cancer en France ?", "options": ["La thérapie ciblée", "La médecine de précision", "L'immunothérapie", "Le dépistage et le diagnostic plus précoces", "La prévention"], "correct": [0, 1, 2, 3, 4], "explanation": "<strong>Réponses exactes : A, B, C, D, E (Toutes les propositions sont exactes !).</strong><br>Ces cinq facteurs sont explicitement mentionnés page 12 pour expliquer la baisse de la mortalité par cancer."}, {"id": 22, "type": "vf", "tag": "Synthèse - Chiffres clés du livret", "question": "Vrai ou Faux sur les chiffres clés à retenir :", "statements": [{"text": "Le cancer, le diabète, les MCV et les maladies psychiques représentent les trois quarts (75 %) des ALD.", "answer": true}, {"text": "En France, en 2014, la prévalence globale de l'HTA était de 19 % (environ 12 millions de Français).", "answer": true}, {"text": "Le coût annuel des traitements du cancer en France (24 milliards €) est inférieur à celui des maladies cardiovasculaires (20 milliards €).", "answer": false}, {"text": "Les AVC ont causé plus de 31 000 décès en France en 2013.", "answer": true}], "explanation": "<strong>Correction :</strong><br>• 1. <strong>Vrai</strong>.<br>• 2. <strong>Vrai</strong>.<br>• 3. <strong>Faux</strong> : 24 milliards € (cancer) est <strong>supérieur</strong> à 20 milliards € (MCV).<br>• 4. <strong>Vrai</strong>."}, {"id": 23, "type": "qcm", "tag": "I. Déclaration d'une maladie chronique selon l'âge (2014)", "question": "En observant le graphique de répartition des personnes déclarant une maladie chronique selon l'âge et le sexe en 2014 (page 6), quelle est l'unique affirmation fausse ?", "options": ["Entre 16 et 54 ans, la proportion de femmes déclarant une maladie chronique est légèrement supérieure à celle des hommes.", "À partir de 85 ans et plus, 77,9 % des femmes et 73,1 % des hommes déclarent une maladie chronique.", "Entre 65 et 74 ans, environ 55,5 % des femmes et 56,2 % des hommes déclarent une maladie chronique.", "La proportion de personnes déclarant une maladie chronique diminue régulièrement entre 25 ans et 85 ans.", "Chez les 45-54 ans, plus d'un tiers des femmes (37,0 %) et environ un tiers des hommes (33,1 %) déclarent une maladie chronique."], "correct": [3], "explanation": "<strong>Réponse attendue : D (c'est l'unique affirmation fausse !).</strong><br>• D est faux car la déclaration d'une maladie chronique <strong>augmente régulièrement avec l'âge</strong> (de ~14 % chez les 16-24 ans à ~80 % chez les 85 ans et plus)."}, {"id": 24, "type": "qcm", "tag": "III.C. Complications de l'HTA", "question": "Selon le cours (page 20), à quels risques majeurs s'exposent les personnes hypertendues qui ne prennent pas leur traitement antihypertenseur ?", "options": ["Faire un accident vasculaire cérébral (AVC)", "Développer une insuffisance cardiaque", "Le décès (mourir)", "Développer une infection virale aiguë", "Développer une dysplasie cléidocrânienne"], "correct": [0, 1, 2], "explanation": "<strong>Réponses exactes : A, B, C (3 bonnes réponses).</strong><br>Le cours précise page 20 : « L'éducation thérapeutique du patient est nécessaire pour convaincre les personnes avec une HTA de prendre un traitement antihypertenseur (car ils risquent de faire un <strong>AVC</strong>, une <strong>insuffisance cardiaque</strong> ou de <strong>mourir</strong>) »."}, {"id": 25, "type": "cloze", "tag": "Synthèse finale - UE11 Maladies chroniques", "question": "Complétez cette synthèse sur l'épidémiologie des maladies chroniques en France :", "parts": ["En France, la 1ère cause de décès prématurés avant 65 ans est le ", ". Par ailleurs, l'hypertension artérielle touche environ ", " millions de Français en 2014 et constitue un facteur de risque majeur d'AVC et d'insuffisance ", "."], "blanks": [{"answers": ["cancer"], "placeholder": "pathologie..."}, {"answers": ["12", "douze"], "placeholder": "nombre..."}, {"answers": ["cardiaque"], "placeholder": "adjectif..."}], "explanation": "<strong>Réponses attendues :</strong> 1. <em>cancer</em> | 2. <em>12</em> (ou <em>douze</em>) | 3. <em>cardiaque</em>."}];
+
+function renderQuiz() {
+    const container = document.getElementById('quizContainer');
+    container.innerHTML = '';
+
+    questions.forEach((q, qIndex) => {
+        const card = document.createElement('div');
+        card.className = 'qcm-card';
+        card.id = `qcm-${qIndex}`;
+
+        let typeLabel = '';
+        if (q.type === 'qcm') typeLabel = 'QCM (choix multiples)';
+        else if (q.type === 'vf') typeLabel = 'Vrai / Faux';
+        else if (q.type === 'cloze') typeLabel = 'Texte à trous';
+
+        let bodyHtml = '';
+
+        if (q.type === 'qcm') {
+            const letters = ['A', 'B', 'C', 'D', 'E'];
+            let optionsHtml = '';
+            q.options.forEach((opt, optIndex) => {
+                optionsHtml += `
+                    <label class="option-label" id="label-${qIndex}-${optIndex}">
+                        <input type="checkbox" name="q${qIndex}" value="${optIndex}">
+                        <span class="option-letter">${letters[optIndex]}.</span>
+                        <span>${opt}</span>
+                    </label>
+                `;
+            });
+            bodyHtml = `<div class="options-list">${optionsHtml}</div>`;
+        } 
+        else if (q.type === 'vf') {
+            let rowsHtml = '';
+            q.statements.forEach((stmt, sIndex) => {
+                rowsHtml += `
+                    <div class="vf-row" id="vf-row-${qIndex}-${sIndex}">
+                        <div class="vf-statement"><strong>${sIndex + 1}.</strong> ${stmt.text}</div>
+                        <div class="vf-choices">
+                            <label>
+                                <input type="radio" name="vf-${qIndex}-${sIndex}" value="true"> Vrai
+                            </label>
+                            <label>
+                                <input type="radio" name="vf-${qIndex}-${sIndex}" value="false"> Faux
+                            </label>
+                        </div>
+                    </div>
+                `;
+            });
+            bodyHtml = `<div class="options-list">${rowsHtml}</div>`;
+        } 
+        else if (q.type === 'cloze') {
+            let clozeHtml = '<div class="cloze-container">';
+            q.parts.forEach((part, pIndex) => {
+                clozeHtml += part;
+                if (pIndex < q.blanks.length) {
+                    clozeHtml += `<input type="text" class="cloze-input" id="cloze-${qIndex}-${pIndex}" placeholder="${q.blanks[pIndex].placeholder}" autocomplete="off"><span id="cloze-hint-${qIndex}-${pIndex}"></span>`;
+                }
+            });
+            clozeHtml += '</div>';
+            bodyHtml = clozeHtml;
+        }
+
+        card.innerHTML = `
+            <div class="qcm-header">
+                <div>
+                    <span class="qcm-num">Question ${q.id} / 25</span>
+                    <span class="qcm-type-badge">${typeLabel}</span>
+                    <span id="badge-${qIndex}"></span>
+                </div>
+                <span class="qcm-tag">${q.tag}</span>
+            </div>
+            <div class="qcm-question">${q.question}</div>
+            ${bodyHtml}
+            <div class="correction-box" id="corr-${qIndex}">
+                <div class="correction-title">Correction détaillée :</div>
+                <div>${q.explanation}</div>
+            </div>
+        `;
+        container.appendChild(card);
+    });
+}
+
+function normalizeText(str) {
+    return str
+        .toLowerCase()
+        .trim()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/['’\-]/g, " ");
+}
+
+function gradeQuiz() {
+    let totalScore = 0;
+
+    questions.forEach((q, qIndex) => {
+        let qScore = 0;
+        let badgeClass = 'badge-zero';
+        let badgeText = '0 / 1 pt';
+
+        if (q.type === 'qcm') {
+            const checkboxes = document.querySelectorAll(`input[name="q${qIndex}"]`);
+            const selected = [];
+            checkboxes.forEach((cb, idx) => {
+                if (cb.checked) selected.push(idx);
+                cb.disabled = true;
+            });
+
+            let errors = 0;
+            for (let i = 0; i < q.options.length; i++) {
+                const label = document.getElementById(`label-${qIndex}-${i}`);
+                label.classList.remove('correct', 'wrong', 'missed');
+
+                const isCorrect = q.correct.includes(i);
+                const isSelected = selected.includes(i);
+
+                if (isCorrect && isSelected) {
+                    label.classList.add('correct');
+                } else if (!isCorrect && isSelected) {
+                    label.classList.add('wrong');
+                    errors++;
+                } else if (isCorrect && !isSelected) {
+                    label.classList.add('missed');
+                    errors++;
+                }
+            }
+
+            if (errors === 0) {
+                qScore = 1;
+                badgeClass = 'badge-perfect';
+                badgeText = '1 / 1 pt';
+            } else if (errors === 1) {
+                qScore = 0.5;
+                badgeClass = 'badge-partial';
+                badgeText = '0,5 / 1 pt (1 discordance)';
+            } else if (errors === 2) {
+                qScore = 0.2;
+                badgeClass = 'badge-partial';
+                badgeText = '0,2 / 1 pt (2 discordances)';
+            } else {
+                qScore = 0;
+                badgeClass = 'badge-zero';
+                badgeText = `0 / 1 pt (${errors} discordances)`;
+            }
+        }
+        else if (q.type === 'vf') {
+            let correctCount = 0;
+            q.statements.forEach((stmt, sIndex) => {
+                const radios = document.querySelectorAll(`input[name="vf-${qIndex}-${sIndex}"]`);
+                let userVal = null;
+                radios.forEach(r => {
+                    if (r.checked) userVal = (r.value === 'true');
+                    r.disabled = true;
+                });
+
+                const row = document.getElementById(`vf-row-${qIndex}-${sIndex}`);
+                row.classList.remove('correct', 'wrong');
+
+                if (userVal === stmt.answer) {
+                    row.classList.add('correct');
+                    correctCount++;
+                } else {
+                    row.classList.add('wrong');
+                }
+            });
+
+            qScore = correctCount / q.statements.length;
+            if (qScore === 1) {
+                badgeClass = 'badge-perfect';
+                badgeText = '1 / 1 pt';
+            } else if (qScore > 0) {
+                badgeClass = 'badge-partial';
+                badgeText = `${qScore.toFixed(2).replace('.', ',')} / 1 pt (${correctCount}/${q.statements.length})`;
+            } else {
+                badgeClass = 'badge-zero';
+                badgeText = `0 / 1 pt (0/${q.statements.length})`;
+            }
+        }
+        else if (q.type === 'cloze') {
+            let correctBlanks = 0;
+            q.blanks.forEach((blank, bIndex) => {
+                const input = document.getElementById(`cloze-${qIndex}-${bIndex}`);
+                const hint = document.getElementById(`cloze-hint-${qIndex}-${bIndex}`);
+                input.disabled = true;
+
+                const userNorm = normalizeText(input.value);
+                const acceptedNorms = blank.answers.map(a => normalizeText(a));
+
+                if (userNorm !== "" && acceptedNorms.includes(userNorm)) {
+                    input.classList.add('correct');
+                    correctBlanks++;
+                } else {
+                    input.classList.add('wrong');
+                    hint.innerHTML = `<span class="cloze-answer-hint">${blank.answers[0]}</span>`;
+                }
+            });
+
+            qScore = correctBlanks / q.blanks.length;
+            if (qScore === 1) {
+                badgeClass = 'badge-perfect';
+                badgeText = '1 / 1 pt';
+            } else if (qScore > 0) {
+                badgeClass = 'badge-partial';
+                badgeText = `${qScore.toFixed(2).replace('.', ',')} / 1 pt (${correctBlanks}/${q.blanks.length})`;
+            } else {
+                badgeClass = 'badge-zero';
+                badgeText = `0 / 1 pt (0/${q.blanks.length})`;
+            }
+        }
+
+        totalScore += qScore;
+
+        const badge = document.getElementById(`badge-${qIndex}`);
+        badge.className = `result-badge ${badgeClass}`;
+        badge.textContent = badgeText;
+
+        document.getElementById(`corr-${qIndex}`).classList.add('visible');
+    });
+
+    document.getElementById('scoreDisplay').textContent = `Note : ${totalScore.toFixed(2).replace(/\.00$/, '').replace('.', ',')} / 25`;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function resetQuiz() {
+    document.getElementById('scoreDisplay').textContent = 'Note : -- / 25';
+    renderQuiz();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+renderQuiz();
+</script>
+
+</body>
+</html>

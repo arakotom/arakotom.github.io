@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QCM UE11 (Série 1) - Épidémiologie (LAS/PASS)</title>
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --primary-light: #eff6ff;
+            --secondary: #0f766e;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #1e293b;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --correct-bg: #dcfce7;
+            --correct-border: #16a34a;
+            --correct-text: #14532d;
+            --wrong-bg: #fee2e2;
+            --wrong-border: #dc2626;
+            --wrong-text: #7f1d1d;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            padding: 20px;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        header {
+            background: linear-gradient(135deg, var(--primary), #1d4ed8);
+            color: white;
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        header h1 {
+            font-size: 1.75rem;
+            margin-bottom: 8px;
+        }
+        header p {
+            font-size: 0.95rem;
+            opacity: 0.9;
+        }
+        .controls-bar {
+            position: sticky;
+            top: 10px;
+            z-index: 100;
+            background: var(--card);
+            padding: 15px 20px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .score-display {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: var(--primary);
+        }
+        .btn-group {
+            display: flex;
+            gap: 10px;
+        }
+        button {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: all 0.2s;
+        }
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+        .btn-primary:hover {
+            background-color: #1e40af;
+        }
+        .btn-secondary {
+            background-color: #e2e8f0;
+            color: var(--text);
+        }
+        .btn-secondary:hover {
+            background-color: #cbd5e1;
+        }
+        .qcm-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .qcm-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .qcm-num {
+            background: var(--primary-light);
+            color: var(--primary);
+            font-weight: 700;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+        }
+        .qcm-type-badge {
+            background: #f1f5f9;
+            color: #475569;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.78rem;
+            margin-left: 6px;
+        }
+        .qcm-tag {
+            color: var(--muted);
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        .qcm-question {
+            font-size: 1.05rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .option-label {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 12px 15px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.15s, border-color 0.15s;
+        }
+        .option-label:hover {
+            background-color: #f1f5f9;
+        }
+        .option-label input[type="checkbox"],
+        .option-label input[type="radio"] {
+            margin-top: 4px;
+            width: 17px;
+            height: 17px;
+            accent-color: var(--primary);
+            cursor: pointer;
+        }
+        .option-letter {
+            font-weight: 700;
+            color: var(--primary);
+            min-width: 20px;
+        }
+        .option-label.correct {
+            background-color: var(--correct-bg);
+            border-color: var(--correct-border);
+            color: var(--correct-text);
+        }
+        .option-label.wrong {
+            background-color: var(--wrong-bg);
+            border-color: var(--wrong-border);
+            color: var(--wrong-text);
+        }
+        .option-label.missed {
+            border: 2px dashed var(--correct-border);
+            background-color: #f0fdf4;
+        }
+        .cloze-container {
+            font-size: 1.02rem;
+            line-height: 2;
+            background: #f8fafc;
+            padding: 18px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+        .cloze-input {
+            padding: 4px 10px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 0.98rem;
+            font-weight: 600;
+            color: var(--primary);
+            background: white;
+            width: 190px;
+            margin: 0 4px;
+            transition: all 0.2s;
+        }
+        .cloze-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.1);
+        }
+        .cloze-input.correct {
+            background-color: var(--correct-bg);
+            border-color: var(--correct-border);
+            color: var(--correct-text);
+        }
+        .cloze-input.wrong {
+            background-color: var(--wrong-bg);
+            border-color: var(--wrong-border);
+            color: var(--wrong-text);
+        }
+        .cloze-answer-hint {
+            display: inline-block;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--correct-text);
+            background: var(--correct-bg);
+            padding: 1px 8px;
+            border-radius: 4px;
+            margin-left: 4px;
+        }
+        .vf-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 15px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        .vf-row.correct {
+            background-color: var(--correct-bg);
+            border-color: var(--correct-border);
+            color: var(--correct-text);
+        }
+        .vf-row.wrong {
+            background-color: var(--wrong-bg);
+            border-color: var(--wrong-border);
+            color: var(--wrong-text);
+        }
+        .vf-statement {
+            flex: 1;
+            min-width: 240px;
+        }
+        .vf-choices {
+            display: flex;
+            gap: 12px;
+        }
+        .vf-choices label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            padding: 5px 12px;
+            border-radius: 6px;
+            background: rgba(255,255,255,0.7);
+            border: 1px solid #cbd5e1;
+        }
+        .correction-box {
+            display: none;
+            margin-top: 16px;
+            padding: 15px;
+            background-color: #f8fafc;
+            border-left: 4px solid var(--secondary);
+            border-radius: 6px;
+            font-size: 0.92rem;
+        }
+        .correction-box.visible {
+            display: block;
+        }
+        .correction-title {
+            font-weight: 700;
+            color: var(--secondary);
+            margin-bottom: 6px;
+        }
+        .result-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            margin-left: 8px;
+        }
+        .badge-perfect { background: #dcfce7; color: #166534; }
+        .badge-partial { background: #fef3c7; color: #92400e; }
+        .badge-zero { background: #fee2e2; color: #991b1b; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>UE11 Sciences Humaines et Sociales — Épidémiologie (Série 1)</h1>
+        <p>Entraînement complet (25 questions : QCM à nombre variable de bonnes réponses, Vrai/Faux et Textes à trous)</p>
+    </header>
+
+    <div class="controls-bar">
+        <div class="score-display" id="scoreDisplay">Note : -- / 25</div>
+        <div class="btn-group">
+            <button class="btn-secondary" onclick="resetQuiz()">Réinitialiser</button>
+            <button class="btn-primary" onclick="gradeQuiz()">Corriger le devoir</button>
+        </div>
+    </div>
+
+    <div id="quizContainer"></div>
+</div>
+
+<script>
+const questions = [{"id": 1, "type": "qcm", "tag": "I. Épidémiologie - Définition & Fonctions", "question": "Concernant la définition et les caractéristiques de l'épidémiologie :", "options": ["L'épidémiologie s'intéresse aux groupes d'individus (échantillon ou population entière) et non aux individus pris isolément.", "L'épidémiologie descriptive précède généralement l'épidémiologie analytique afin d'établir un état des lieux.", "L'épidémiologie explicative a pour but principal d'évaluer l'efficacité d'un nouveau médicament avant sa mise sur le marché.", "La létalité mesure la proportion de décès parmi les personnes atteintes d'une maladie donnée.", "La mortalité générale dans la population est recensée en France grâce à l'INSEE."], "correct": [0, 1, 3, 4], "explanation": "<strong>Réponses exactes : A, B, D, E (4 bonnes réponses).</strong><br>• C est faux : l'évaluation de l'efficacité des interventions/médicaments relève de l'<strong>épidémiologie évaluative</strong> (l'épidémiologie explicative/analytique recherche les causes et facteurs de risque)."}, {"id": 2, "type": "cloze", "tag": "I.B. Méthodes de l'épidémiologie", "question": "Complétez le texte résumant les 3 grandes méthodes épidémiologiques :", "parts": ["L'épidémiologie ", " permet de faire un état des lieux (qui, quand, où, quelle maladie). L'épidémiologie ", " (ou étiologique) cherche à expliquer pourquoi l'événement survient en explorant les facteurs de risque. Enfin, l'épidémiologie ", " mesure l'efficacité des interventions de santé."], "blanks": [{"answers": ["descriptive"], "placeholder": "adjectif 1..."}, {"answers": ["explicative", "analytique"], "placeholder": "adjectif 2..."}, {"answers": ["évaluative", "evaluative"], "placeholder": "adjectif 3..."}], "explanation": "<strong>Réponses attendues :</strong> 1. <em>descriptive</em> | 2. <em>explicative</em> (ou <em>analytique</em>) | 3. <em>évaluative</em>."}, {"id": 3, "type": "qcm", "tag": "II. Épidémiologie descriptive - Prévalence & Incidence", "question": "À propos des études de prévalence (transversales) et des études d'incidence (cohortes) :", "options": ["Une étude transversale recueille simultanément, à un instant t, les données relatives à la maladie et aux facteurs associés.", "Le taux de prévalence est un indicateur dynamique qui mesure l'apparition de nouveaux cas sur une période donnée.", "Le taux d'incidence est un indicateur dynamique qui rapporte le nombre de nouveaux cas sur une période donnée à la population.", "Selon l'analogie de la baignoire, l'incidence correspond à l'eau qui coule du robinet et la prévalence au niveau d'eau restant dans la baignoire.", "Pour les maladies chroniques (diabète, cancer), on utilise majoritairement la prévalence plutôt que l'incidence."], "correct": [0, 2, 3, 4], "explanation": "<strong>Réponses exactes : A, C, D, E (4 bonnes réponses).</strong><br>• B est faux : le taux de prévalence est un <strong>indicateur statique</strong> (photographie à un moment donné)."}, {"id": 4, "type": "vf", "tag": "II.A. Exemple d'étude de prévalence (EDC)", "question": "Vrai ou Faux concernant l'étude de prévalence sur les épisodes dépressifs caractérisés (EDC) en France (Baromètre santé 2005-2021) :", "statements": [{"text": "La prévalence des EDC a nettement augmenté en 2021, particulièrement chez les jeunes adultes de 18-24 ans.", "answer": true}, {"text": "Cette hausse chez les 18-24 ans s'explique par le fait qu'ils ont fait les formes les plus graves d'infection au SARS-CoV-2.", "answer": false}, {"text": "La hausse de la prévalence des EDC est plus prononcée chez les femmes que chez les hommes.", "answer": true}, {"text": "Globalement, la prévalence des épisodes dépressifs caractérisés augmente avec l'âge.", "answer": false}], "explanation": "<strong>Correction :</strong><br>• 1. <strong>Vrai</strong> (passage de 11,7 % en 2017 à 20,8 % en 2021 chez les 18-24 ans).<br>• 2. <strong>Faux</strong> : les 18-24 ans ont été les moins touchés par la gravité de l'infection, mais les plus affectés par les <strong>mesures de confinement et l'impact sur la vie sociale</strong>.<br>• 3. <strong>Vrai</strong>.<br>• 4. <strong>Faux</strong> : la prévalence des EDC <strong>diminue avec l'âge</strong>."}, {"id": 5, "type": "qcm", "tag": "II.A. Sélection des participants", "question": "Concernant le mode de sélection des participants dans une étude épidémiologique :", "options": ["Une étude exhaustive concerne toute la population et élimine tout biais de sélection.", "Une étude sur échantillon présente un coût moindre et permet de recueillir des données plus détaillées par personne qu'une étude exhaustive.", "Plus la taille d'un échantillon est grande, plus il est automatiquement représentatif de la population.", "La population source est la population dont est extrait l'échantillon.", "La population cible est la population à laquelle les résultats de l'étude devraient s'appliquer."], "correct": [0, 1, 3, 4], "explanation": "<strong>Réponses exactes : A, B, D, E (4 bonnes réponses).</strong><br>• C est faux : un grand échantillon améliore la précision, mais <strong>un grand échantillon ne veut pas forcément dire qu'il est représentatif</strong>."}, {"id": 6, "type": "qcm", "tag": "II.B. Réseau Sentinelles", "question": "À propos du réseau Sentinelles (www.sentiweb.fr) :", "options": ["C'est un réseau de veille en soins de premier recours (médecine générale et pédiatrie) composé d'un échantillon aléatoire représentatif de médecins.", "Les médecins généralistes Sentinelles transmettent leurs données chaque mois par courrier postal.", "Le réseau suit 10 indicateurs de santé : 9 maladies infectieuses et 1 indicateur non infectieux (l'acte suicidaire).", "La maladie de Lyme est surveillée par le réseau Sentinelles depuis 2009 et a vu son incidence augmenter à partir de 2015.", "Le réseau Sentinelles permet d'estimer le taux d'incidence hebdomadaire pour chaque indicateur suivi."], "correct": [0, 2, 3, 4], "explanation": "<strong>Réponses exactes : A, C, D, E (4 bonnes réponses).</strong><br>• B est faux : les médecins transmettent leurs données <strong>chaque semaine</strong> via une connexion internet sécurisée."}, {"id": 7, "type": "qcm", "tag": "II.B. Santé publique France & SurSaUD", "question": "Quelle est l'unique proposition exacte concernant Santé publique France et le système SurSaUD ?", "options": ["Santé publique France est un laboratoire pharmaceutique privé indépendant de l'État.", "ODISSE est le nom du vaccin développé par Santé publique France contre la grippe.", "La surveillance syndromique SurSaUD repose uniquement sur des diagnostics confirmés biologiquement en laboratoire.", "Le système SurSaUD centralise quotidiennement les données des urgences (OSCOUR), de SOS Médecins, de l'INSEE et de l'Inserm-CépiDc.", "Le système SurSaUD ne couvre que 15 % des passages aux urgences en France."], "correct": [3], "explanation": "<strong>Réponse exacte : D (1 seule bonne réponse).</strong><br>• A est faux : agence d'expertise scientifique sous tutelle de l'État.<br>• B est faux : ODISSE est l'<strong>Open data</strong> des indicateurs de santé de Santé publique France.<br>• C est faux : SurSaUD utilise des <strong>indicateurs non spécifiques</strong> (signes cliniques, symptômes, absentéisme, ventes de médicaments).<br>• E est faux : il couvre <strong>96 %</strong> de l'activité des urgences (95 % de SOS Médecins, 85 % des décès quotidiens)."}, {"id": 8, "type": "cloze", "tag": "II.B. Système National des Données de Santé (SNDS)", "question": "Complétez le texte sur le Système National des Données de Santé (SNDS) :", "parts": ["Le SNDS couvre environ 99 % de la population française (67 millions de personnes) et rassemble les feuilles de soins de l'Assurance Maladie (", "), les données d'hospitalisation (", "), les causes médicales de décès (CépiDc) et les données liées au handicap (", ")."], "blanks": [{"answers": ["SNIIRAM", "DCIR"], "placeholder": "sigle 1..."}, {"answers": ["PMSI"], "placeholder": "sigle 2..."}, {"answers": ["MDPH"], "placeholder": "sigle 3..."}], "explanation": "<strong>Réponses attendues :</strong> 1. <em>SNIIRAM</em> (ou <em>DCIR</em>) | 2. <em>PMSI</em> | 3. <em>MDPH</em>."}, {"id": 9, "type": "qcm", "tag": "II.B. SNDS - Points forts, limites et usages", "question": "Concernant le SNDS (Système National des Données de Santé) :", "options": ["Toutes les données du SNDS sont anonymisées et leur accès est réglementé par autorisation spécifique.", "Ses principaux points forts sont son exhaustivité nationale, le suivi longitudinal et une puissance statistique élevée.", "Le SNDS contient des données cliniques très fines, comme le motif précis de chaque consultation chez le médecin généraliste.", "La pharmaco-épidémiologie (surveillance des médicaments après leur mise sur le marché) est l'un des usages du SNDS.", "Le SNDS est sujet à des biais liés au codage et ne comporte pas de données psychosociales directes."], "correct": [0, 1, 3, 4], "explanation": "<strong>Réponses exactes : A, B, D, E (4 bonnes réponses).</strong><br>• C est faux : l'une de ses limites est justement qu'il contient <strong>peu de données cliniques fines</strong> (on n'a pas la raison de la consultation chez le médecin généraliste)."}, {"id": 10, "type": "vf", "tag": "II.B. Baromètre de Santé publique France", "question": "Vrai ou Faux concernant le Baromètre de Santé publique France :", "statements": [{"text": "Le Baromètre de Santé publique France est un dispositif d'enquêtes périodiques mis en place en 1992.", "answer": true}, {"text": "Le Baromètre 2024 multithématique a interrogé 35 000 répondants en France hexagonale et dans les DROM (hors Mayotte).", "answer": true}, {"text": "Dans le Baromètre 2024, la perception d'une santé « très bonne » ou « bonne » augmente avec l'âge.", "answer": false}, {"text": "À tous les âges, la santé perçue comme « très bonne » ou « bonne » est moins élevée chez les femmes que chez les hommes.", "answer": true}], "explanation": "<strong>Correction :</strong><br>• 1. <strong>Vrai</strong>.<br>• 2. <strong>Vrai</strong> (20 thématiques abordées).<br>• 3. <strong>Faux</strong> : cette perception <strong>diminue avec l'âge</strong>.<br>• 4. <strong>Vrai</strong>."}, {"id": 11, "type": "qcm", "tag": "III. Épidémiologie explicative - Facteurs vs Marqueurs de risque", "question": "Concernant les notions de risque, facteur de risque et marqueur de risque :", "options": ["Le risque désigne la probabilité de survenue d'un événement donné.", "Un facteur de risque augmente la probabilité de survenue de la maladie et il est possible d'agir sur l'exposition à ce facteur (ex : tabac, alcool).", "Un marqueur de risque augmente la probabilité de survenue de la maladie mais aucune action n'est a priori envisageable sur lui (ex : âge, sexe).", "Dans une étude de cohorte, on part de sujets déjà malades que l'on compare à des sujets sains.", "Le résultat d'une étude de cohorte s'exprime sous la forme d'un Risque Relatif (RR)."], "correct": [0, 1, 2, 4], "explanation": "<strong>Réponses exactes : A, B, C, E (4 bonnes réponses).</strong><br>• D est faux : dans une étude de cohorte, on part de <strong>sujets exempts de la maladie</strong> (exposés vs non exposés) ; partir de malades vs non malades caractérise l'étude cas-témoins."}, {"id": 12, "type": "qcm", "tag": "III.A. Études de cohorte (Framingham & NutriNet-Santé)", "question": "À propos des grandes études de cohorte présentées dans le cours :", "options": ["L'étude de Framingham a débuté en 1948 aux États-Unis avec 5 209 personnes et a permis d'identifier de nombreux facteurs de risque cardiovasculaire.", "Dans l'étude de Framingham, le cholestérol HDL a été identifié comme ayant un aspect protecteur.", "L'étude française NutriNet-Santé est une cohorte rétrospective de 500 patients hospitalisés.", "Dans NutriNet-Santé, une augmentation de 10 points de la part d'aliments ultra-transformés est associée à une augmentation de 12 % du risque cardiovasculaire (RR = 1,12).", "Une cohorte rétrospective présente un risque plus élevé de biais d'information (mémoire) qu'une cohorte prospective."], "correct": [0, 1, 3, 4], "explanation": "<strong>Réponses exactes : A, B, D, E (4 bonnes réponses).</strong><br>• C est faux : NutriNet-Santé est une grande <strong>cohorte prospective</strong> en population générale (100 000 à 150 000 personnes suivies en ligne)."}, {"id": 13, "type": "cloze", "tag": "III.A. Biais dans les études de cohorte", "question": "Complétez le texte concernant les biais méthodologiques dans les cohortes :", "parts": ["La perte de participants au cours du suivi d'une cohorte (« perdus de vue » ou non-répondants) est appelée l'", " de l'échantillon et accroît les biais de ", ". Pour pallier ce problème, il est utile de croiser les données de la cohorte avec celles du ", "."], "blanks": [{"answers": ["attrition"], "placeholder": "nom 1..."}, {"answers": ["sélection", "selection"], "placeholder": "nom 2..."}, {"answers": ["SNDS", "Système National des Données de Santé"], "placeholder": "sigle..."}], "explanation": "<strong>Réponses attendues :</strong> 1. <em>attrition</em> | 2. <em>sélection</em> | 3. <em>SNDS</em>."}, {"id": 14, "type": "qcm", "tag": "III.B. Étude cas-témoins", "question": "Concernant les études cas-témoins :", "options": ["Elles comparent des personnes malades (les cas) à des personnes indemnes de la maladie (les témoins), éventuellement appariées sur l'âge et le sexe.", "Elles permettent de calculer directement l'incidence de la maladie et donc un Risque Relatif (RR).", "Elles estiment un Odds Ratio (OR), qui constitue une approximation convenable du risque relatif lorsque la maladie est rare.", "Une étude cas-témoins est toujours rétrospective.", "Elles sont particulièrement adaptées aux maladies rares et permettent d'étudier simultanément plusieurs expositions."], "correct": [0, 2, 3, 4], "explanation": "<strong>Réponses exactes : A, C, D, E (4 bonnes réponses).</strong><br>• B est faux : les cas étant déjà sélectionnés au départ, <strong>il n'est pas possible de calculer une incidence ni un RR</strong> ; on calcule uniquement un Odds Ratio (OR)."}, {"id": 15, "type": "qcm", "tag": "III.B. Interprétation du RR et de l'OR", "question": "Concernant l'interprétation d'un Risque Relatif (RR) ou d'un Odds Ratio (OR) :", "options": ["Un RR ou OR égal à 1 indique une absence d'association entre l'exposition et la maladie.", "Un RR ou OR strictement supérieur à 1 indique que l'exposition est un facteur de risque.", "Un OR égal à 1,3 signifie une augmentation de +30 % du risque relatif.", "Un OR égal à 0,8 signifie une diminution de -20 % du risque relatif (facteur protecteur).", "Dans l'étude de Galmiche et al. (2021) sur le SARS-CoV-2, le télétravail complet (OR = 0,65) s'est révélé être un facteur de risque majeur."], "correct": [0, 1, 2, 3], "explanation": "<strong>Réponses exactes : A, B, C, D (4 bonnes réponses).</strong><br>• E est faux : avec un OR = 0,65 (< 1), le télétravail complet est un <strong>facteur protecteur</strong> (alors que les réunions en présentiel, OR = 1,15, sont un facteur de risque)."}, {"id": 16, "type": "vf", "tag": "III.D. Cohorte rétrospective vs Cas-témoins", "question": "Vrai ou Faux sur la distinction entre une étude de cohorte rétrospective et une étude cas-témoins :", "statements": [{"text": "Dans une cohorte rétrospective, on part de l'exposition passée puis on regarde qui a développé la maladie.", "answer": true}, {"text": "Dans une étude cas-témoins, on part de la maladie (cas vs témoins) et on cherche en arrière quels facteurs ont pu la causer.", "answer": true}, {"text": "L'étude de cohorte est particulièrement adaptée aux maladies très rares à faible coût.", "answer": false}, {"text": "Il est fréquent de réaliser d'abord une étude cas-témoins (rapide) avant de lancer une grande étude de cohorte.", "answer": true}], "explanation": "<strong>Correction :</strong><br>• 1. <strong>Vrai</strong>.<br>• 2. <strong>Vrai</strong>.<br>• 3. <strong>Faux</strong> : l'étude de cohorte est coûteuse, longue et <strong>peu adaptée aux maladies rares</strong>.<br>• 4. <strong>Vrai</strong>."}, {"id": 17, "type": "qcm", "tag": "IV. Épidémiologie générale vs Épidémiologie clinique", "question": "Concernant l'épidémiologie en population générale et l'épidémiologie clinique :", "options": ["L'épidémiologie en population générale porte sur des personnes non encore malades exposées à des facteurs de risque.", "L'épidémiologie clinique étudie des patients déjà diagnostiqués ou traités afin de suivre l'évolution de la pathologie (décès, guérisons, séquelles).", "La limite entre épidémiologie générale et épidémiologie clinique se situe entre l'état asymptomatique et l'apparition des symptômes.", "La cohorte française NS-PARK (maladie de Parkinson) est un exemple d'étude d'épidémiologie clinique.", "L'épidémiologie générale et l'épidémiologie clinique n'utilisent jamais les mêmes schémas d'étude (cohortes ou cas-témoins)."], "correct": [0, 1, 2, 3], "explanation": "<strong>Réponses exactes : A, B, C, D (4 bonnes réponses).</strong><br>• E est faux : le cours précise que <strong>les méthodes d'études (cohortes et cas-témoins) sont les mêmes</strong> ; seule la population étudiée et le stade de la maladie changent."}, {"id": 18, "type": "qcm", "tag": "V. Épidémiologie évaluative - Essai Randomisé Contrôlé (ECR)", "question": "À propos des essais contrôlés randomisés (ECR) :", "options": ["L'ECR est obligatoire avant la mise sur le marché d'un nouveau traitement médicamenteux.", "Les facteurs de risque (comme le tabac ou l'amiante) sont systématiquement évalués par des essais randomisés contrôlés.", "La randomisation consiste en un tirage au sort de l'attribution des traitements afin de rendre les groupes comparables sur les facteurs pronostiques connus et inconnus.", "La randomisation permet d'éviter le biais de sélection.", "L'ECR offre le meilleur niveau de preuve scientifique de l'efficacité d'un traitement."], "correct": [0, 2, 3, 4], "explanation": "<strong>Réponses exactes : A, C, D, E (4 bonnes réponses).</strong><br>• B est faux : <strong>les facteurs de risque ne seront jamais évalués par un ECR</strong> (pour des raisons éthiques évidentes, on utilise des études observationnelles)."}, {"id": 19, "type": "cloze", "tag": "V.A. L'insu (aveugle) et les biais", "question": "Complétez le texte sur les méthodes d'insu dans les essais cliniques :", "parts": ["Dans un essai en ", " aveugle, ni le patient ni le médecin ne savent quel traitement est administré. L'insu permet de prévenir les biais d'évaluation ainsi que les biais de ", " (différences dans l'administration des soins, le suivi ou l'adhésion au protocole). Le groupe témoin peut recevoir soit le traitement de référence, soit un ", "."], "blanks": [{"answers": ["double"], "placeholder": "adjectif..."}, {"answers": ["réalisation", "realisation", "suivi"], "placeholder": "nom 1..."}, {"answers": ["placebo"], "placeholder": "nom 2..."}], "explanation": "<strong>Réponses attendues :</strong> 1. <em>double</em> | 2. <em>réalisation</em> (ou <em>suivi</em>) | 3. <em>placebo</em>."}, {"id": 20, "type": "qcm", "tag": "VI. Niveaux de preuve et grades des recommandations", "question": "Concernant la hiérarchie des niveaux de preuve scientifique et les grades de recommandation (page 32) :", "options": ["Le grade A (« Preuve scientifique établie ») correspond au niveau de preuve 1 (ECR de forte puissance, méta-analyses d'ECR).", "Le grade B (« Présomption scientifique ») correspond au niveau de preuve 2, qui inclut notamment les études de cohorte.", "Les études cas-témoins relèvent du niveau de preuve 3 (grade C).", "Les études épidémiologiques descriptives et les séries de cas relèvent du niveau de preuve 4 (grade C : faible niveau de preuve scientifique).", "Une étude rétrospective offre un niveau de preuve supérieur à une méta-analyse d'essais comparatifs randomisés."], "correct": [0, 1, 2, 3], "explanation": "<strong>Réponses exactes : A, B, C, D (4 bonnes réponses).</strong><br>• E est faux : c'est l'inverse, une étude rétrospective relève du niveau 4 alors qu'une méta-analyse d'ECR relève du niveau 1."}, {"id": 21, "type": "qcm", "tag": "Synthèse - Formules épidémiologiques", "question": "Parmi les formules suivantes issues du cours, lesquelles sont exactes ?", "options": ["Taux de prévalence = (Nombre de cas à un instant donné / Population) × 100.", "Taux d'incidence = Nombre de nouveaux cas sur une période donnée / Population.", "Risque Relatif (RR) = [a / (a + b)] / [c / (c + d)] (avec a malades exposés, b non malades exposés, c malades non exposés, d non malades non exposés).", "Odds Ratio (OR) = (a × d) / (b × c) (avec a cas exposés, c cas non exposés, b témoins exposés, d témoins non exposés).", "Dans l'essai vaccinal AZD12222 contre le Covid-19, le risque relatif calculé est RR = 0,357 (< 1), démontrant l'efficacité du vaccin."], "correct": [0, 1, 2, 3, 4], "explanation": "<strong>Réponses exactes : A, B, C, D, E (Toutes les propositions sont exactes !).</strong><br>Toutes ces formules et valeurs sont exactement celles présentées pages 6, 8, 20, 26 et 31 du livret."}, {"id": 22, "type": "vf", "tag": "Synthèse - Indicateurs et surveillance", "question": "Vrai ou Faux sur les indicateurs et outils de surveillance :", "statements": [{"text": "Lors d'une épidémie, le taux d'incidence est également appelé taux d'attaque.", "answer": true}, {"text": "Pour une maladie à guérison très rapide, la prévalence est élevée et l'incidence est faible.", "answer": false}, {"text": "L'équipe de l'étude NutriNet-Santé a également participé à la mise en place du Nutri-Score.", "answer": true}, {"text": "Dans un essai en simple aveugle, seul le médecin sait quel traitement est administré, mais pas le patient.", "answer": true}], "explanation": "<strong>Correction :</strong><br>• 1. <strong>Vrai</strong>.<br>• 2. <strong>Faux</strong> : pour une maladie à guérison rapide ou à forte mortalité, la <strong>prévalence est faible</strong> et on observe majoritairement de l'incidence.<br>• 3. <strong>Vrai</strong>.<br>• 4. <strong>Vrai</strong> (seul le patient ignore le traitement reçu)."}, {"id": 23, "type": "qcm", "tag": "II.A. Exemple de population (Infirmières en Suède)", "question": "Dans l'exemple du cours sur l'étude des pratiques alimentaires et sportives chez les infirmières en Suède (page 9) :", "options": ["La population cible est l'ensemble des Infirmières Diplômées d'État (IDE) en Suède.", "La population source est l'ensemble des infirmières inscrites à leur tableau de l'ordre régional ou équivalent.", "La population étudiée est la part de ces infirmières qui ont finalement été incluses dans l'étude.", "La population étudiée est toujours strictement identique à la population cible.", "Une bonne représentativité signifie que l'échantillon ressemble à la population dont il est issu."], "correct": [0, 1, 2, 4], "explanation": "<strong>Réponses exactes : A, B, C, E (4 bonnes réponses).</strong><br>• D est faux : la population étudiée est un sous-ensemble (échantillon) extrait de la population source."}, {"id": 24, "type": "qcm", "tag": "IV.B. Cohorte NutriNet-Santé - Méthodologie", "question": "Concernant la méthodologie de suivi des « Nutrinautes » dans l'étude NutriNet-Santé :", "options": ["Dès leur inscription, les participants doivent remplir 5 questionnaires de base (alimentaire, santé, anthropométrique, activité physique, socio-démographique/mode de vie).", "Le questionnaire alimentaire initial repose sur 3 enquêtes portant sur 3 jours tirés au sort.", "Les 5 questionnaires de base doivent être remplis à nouveau chaque année pour assurer la pérennité de l'étude.", "Des questionnaires complémentaires sont proposés environ une fois par mois.", "Les aliments consommés sont classés selon leur degré de transformation grâce à la classification NOVA."], "correct": [0, 1, 2, 3, 4], "explanation": "<strong>Réponses exactes : A, B, C, D, E (Toutes les propositions sont exactes !).</strong><br>Tous ces détails méthodologiques figurent pages 21 et 29 du livret."}, {"id": 25, "type": "cloze", "tag": "Synthèse finale - Planification et comparaison", "question": "Complétez cette phrase de synthèse sur l'utilité des indicateurs de santé :", "parts": ["L'épidémiologie descriptive permet de connaître les besoins de la population et constitue une aide à la ", " sanitaire. Lorsqu'un traitement est évalué dans un essai contrôlé, l'absence de groupe ", " empêcherait de distinguer l'effet spécifique du traitement de l'", " naturelle de la maladie."], "blanks": [{"answers": ["planification"], "placeholder": "nom 1..."}, {"answers": ["contrôle", "controle", "témoin", "temoin"], "placeholder": "nom 2..."}, {"answers": ["évolution", "evolution"], "placeholder": "nom 3..."}], "explanation": "<strong>Réponses attendues :</strong> 1. <em>planification</em> | 2. <em>contrôle</em> (ou <em>témoin</em>) | 3. <em>évolution</em>."}];
+
+function renderQuiz() {
+    const container = document.getElementById('quizContainer');
+    container.innerHTML = '';
+
+    questions.forEach((q, qIndex) => {
+        const card = document.createElement('div');
+        card.className = 'qcm-card';
+        card.id = `qcm-${qIndex}`;
+
+        let typeLabel = '';
+        if (q.type === 'qcm') typeLabel = 'QCM (choix multiples)';
+        else if (q.type === 'vf') typeLabel = 'Vrai / Faux';
+        else if (q.type === 'cloze') typeLabel = 'Texte à trous';
+
+        let bodyHtml = '';
+
+        if (q.type === 'qcm') {
+            const letters = ['A', 'B', 'C', 'D', 'E'];
+            let optionsHtml = '';
+            q.options.forEach((opt, optIndex) => {
+                optionsHtml += `
+                    <label class="option-label" id="label-${qIndex}-${optIndex}">
+                        <input type="checkbox" name="q${qIndex}" value="${optIndex}">
+                        <span class="option-letter">${letters[optIndex]}.</span>
+                        <span>${opt}</span>
+                    </label>
+                `;
+            });
+            bodyHtml = `<div class="options-list">${optionsHtml}</div>`;
+        } 
+        else if (q.type === 'vf') {
+            let rowsHtml = '';
+            q.statements.forEach((stmt, sIndex) => {
+                rowsHtml += `
+                    <div class="vf-row" id="vf-row-${qIndex}-${sIndex}">
+                        <div class="vf-statement"><strong>${sIndex + 1}.</strong> ${stmt.text}</div>
+                        <div class="vf-choices">
+                            <label>
+                                <input type="radio" name="vf-${qIndex}-${sIndex}" value="true"> Vrai
+                            </label>
+                            <label>
+                                <input type="radio" name="vf-${qIndex}-${sIndex}" value="false"> Faux
+                            </label>
+                        </div>
+                    </div>
+                `;
+            });
+            bodyHtml = `<div class="options-list">${rowsHtml}</div>`;
+        } 
+        else if (q.type === 'cloze') {
+            let clozeHtml = '<div class="cloze-container">';
+            q.parts.forEach((part, pIndex) => {
+                clozeHtml += part;
+                if (pIndex < q.blanks.length) {
+                    clozeHtml += `<input type="text" class="cloze-input" id="cloze-${qIndex}-${pIndex}" placeholder="${q.blanks[pIndex].placeholder}" autocomplete="off"><span id="cloze-hint-${qIndex}-${pIndex}"></span>`;
+                }
+            });
+            clozeHtml += '</div>';
+            bodyHtml = clozeHtml;
+        }
+
+        card.innerHTML = `
+            <div class="qcm-header">
+                <div>
+                    <span class="qcm-num">Question ${q.id} / 25</span>
+                    <span class="qcm-type-badge">${typeLabel}</span>
+                    <span id="badge-${qIndex}"></span>
+                </div>
+                <span class="qcm-tag">${q.tag}</span>
+            </div>
+            <div class="qcm-question">${q.question}</div>
+            ${bodyHtml}
+            <div class="correction-box" id="corr-${qIndex}">
+                <div class="correction-title">Correction détaillée :</div>
+                <div>${q.explanation}</div>
+            </div>
+        `;
+        container.appendChild(card);
+    });
+}
+
+function normalizeText(str) {
+    return str
+        .toLowerCase()
+        .trim()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/['’\-]/g, " ");
+}
+
+function gradeQuiz() {
+    let totalScore = 0;
+
+    questions.forEach((q, qIndex) => {
+        let qScore = 0;
+        let badgeClass = 'badge-zero';
+        let badgeText = '0 / 1 pt';
+
+        if (q.type === 'qcm') {
+            const checkboxes = document.querySelectorAll(`input[name="q${qIndex}"]`);
+            const selected = [];
+            checkboxes.forEach((cb, idx) => {
+                if (cb.checked) selected.push(idx);
+                cb.disabled = true;
+            });
+
+            let errors = 0;
+            for (let i = 0; i < q.options.length; i++) {
+                const label = document.getElementById(`label-${qIndex}-${i}`);
+                label.classList.remove('correct', 'wrong', 'missed');
+
+                const isCorrect = q.correct.includes(i);
+                const isSelected = selected.includes(i);
+
+                if (isCorrect && isSelected) {
+                    label.classList.add('correct');
+                } else if (!isCorrect && isSelected) {
+                    label.classList.add('wrong');
+                    errors++;
+                } else if (isCorrect && !isSelected) {
+                    label.classList.add('missed');
+                    errors++;
+                }
+            }
+
+            if (errors === 0) {
+                qScore = 1;
+                badgeClass = 'badge-perfect';
+                badgeText = '1 / 1 pt';
+            } else if (errors === 1) {
+                qScore = 0.5;
+                badgeClass = 'badge-partial';
+                badgeText = '0,5 / 1 pt (1 discordance)';
+            } else if (errors === 2) {
+                qScore = 0.2;
+                badgeClass = 'badge-partial';
+                badgeText = '0,2 / 1 pt (2 discordances)';
+            } else {
+                qScore = 0;
+                badgeClass = 'badge-zero';
+                badgeText = `0 / 1 pt (${errors} discordances)`;
+            }
+        }
+        else if (q.type === 'vf') {
+            let correctCount = 0;
+            q.statements.forEach((stmt, sIndex) => {
+                const radios = document.querySelectorAll(`input[name="vf-${qIndex}-${sIndex}"]`);
+                let userVal = null;
+                radios.forEach(r => {
+                    if (r.checked) userVal = (r.value === 'true');
+                    r.disabled = true;
+                });
+
+                const row = document.getElementById(`vf-row-${qIndex}-${sIndex}`);
+                row.classList.remove('correct', 'wrong');
+
+                if (userVal === stmt.answer) {
+                    row.classList.add('correct');
+                    correctCount++;
+                } else {
+                    row.classList.add('wrong');
+                }
+            });
+
+            qScore = correctCount / q.statements.length;
+            if (qScore === 1) {
+                badgeClass = 'badge-perfect';
+                badgeText = '1 / 1 pt';
+            } else if (qScore > 0) {
+                badgeClass = 'badge-partial';
+                badgeText = `${qScore.toFixed(2).replace('.', ',')} / 1 pt (${correctCount}/${q.statements.length})`;
+            } else {
+                badgeClass = 'badge-zero';
+                badgeText = `0 / 1 pt (0/${q.statements.length})`;
+            }
+        }
+        else if (q.type === 'cloze') {
+            let correctBlanks = 0;
+            q.blanks.forEach((blank, bIndex) => {
+                const input = document.getElementById(`cloze-${qIndex}-${bIndex}`);
+                const hint = document.getElementById(`cloze-hint-${qIndex}-${bIndex}`);
+                input.disabled = true;
+
+                const userNorm = normalizeText(input.value);
+                const acceptedNorms = blank.answers.map(a => normalizeText(a));
+
+                if (userNorm !== "" && acceptedNorms.includes(userNorm)) {
+                    input.classList.add('correct');
+                    correctBlanks++;
+                } else {
+                    input.classList.add('wrong');
+                    hint.innerHTML = `<span class="cloze-answer-hint">${blank.answers[0]}</span>`;
+                }
+            });
+
+            qScore = correctBlanks / q.blanks.length;
+            if (qScore === 1) {
+                badgeClass = 'badge-perfect';
+                badgeText = '1 / 1 pt';
+            } else if (qScore > 0) {
+                badgeClass = 'badge-partial';
+                badgeText = `${qScore.toFixed(2).replace('.', ',')} / 1 pt (${correctBlanks}/${q.blanks.length})`;
+            } else {
+                badgeClass = 'badge-zero';
+                badgeText = `0 / 1 pt (0/${q.blanks.length})`;
+            }
+        }
+
+        totalScore += qScore;
+
+        const badge = document.getElementById(`badge-${qIndex}`);
+        badge.className = `result-badge ${badgeClass}`;
+        badge.textContent = badgeText;
+
+        document.getElementById(`corr-${qIndex}`).classList.add('visible');
+    });
+
+    document.getElementById('scoreDisplay').textContent = `Note : ${totalScore.toFixed(2).replace(/\.00$/, '').replace('.', ',')} / 25`;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function resetQuiz() {
+    document.getElementById('scoreDisplay').textContent = 'Note : -- / 25';
+    renderQuiz();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+renderQuiz();
+</script>
+
+</body>
+</html>

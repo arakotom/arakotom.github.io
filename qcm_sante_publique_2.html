@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QCM UE11 (Série 2) - Introduction à la Santé Publique (LAS/PASS)</title>
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --primary-light: #eff6ff;
+            --secondary: #0f766e;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #1e293b;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --correct-bg: #dcfce7;
+            --correct-border: #16a34a;
+            --correct-text: #14532d;
+            --wrong-bg: #fee2e2;
+            --wrong-border: #dc2626;
+            --wrong-text: #7f1d1d;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            padding: 20px;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        header {
+            background: linear-gradient(135deg, var(--primary), #1d4ed8);
+            color: white;
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        header h1 {
+            font-size: 1.75rem;
+            margin-bottom: 8px;
+        }
+        header p {
+            font-size: 0.95rem;
+            opacity: 0.9;
+        }
+        .controls-bar {
+            position: sticky;
+            top: 10px;
+            z-index: 100;
+            background: var(--card);
+            padding: 15px 20px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .score-display {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: var(--primary);
+        }
+        .btn-group {
+            display: flex;
+            gap: 10px;
+        }
+        button {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: all 0.2s;
+        }
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+        .btn-primary:hover {
+            background-color: #1e40af;
+        }
+        .btn-secondary {
+            background-color: #e2e8f0;
+            color: var(--text);
+        }
+        .btn-secondary:hover {
+            background-color: #cbd5e1;
+        }
+        .qcm-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .qcm-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .qcm-num {
+            background: var(--primary-light);
+            color: var(--primary);
+            font-weight: 700;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+        }
+        .qcm-type-badge {
+            background: #f1f5f9;
+            color: #475569;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.78rem;
+            margin-left: 6px;
+        }
+        .qcm-tag {
+            color: var(--muted);
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        .qcm-question {
+            font-size: 1.05rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .option-label {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 12px 15px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.15s, border-color 0.15s;
+        }
+        .option-label:hover {
+            background-color: #f1f5f9;
+        }
+        .option-label input[type="checkbox"],
+        .option-label input[type="radio"] {
+            margin-top: 4px;
+            width: 17px;
+            height: 17px;
+            accent-color: var(--primary);
+            cursor: pointer;
+        }
+        .option-letter {
+            font-weight: 700;
+            color: var(--primary);
+            min-width: 20px;
+        }
+        .option-label.correct {
+            background-color: var(--correct-bg);
+            border-color: var(--correct-border);
+            color: var(--correct-text);
+        }
+        .option-label.wrong {
+            background-color: var(--wrong-bg);
+            border-color: var(--wrong-border);
+            color: var(--wrong-text);
+        }
+        .option-label.missed {
+            border: 2px dashed var(--correct-border);
+            background-color: #f0fdf4;
+        }
+        /* Texte à trous */
+        .cloze-container {
+            font-size: 1.02rem;
+            line-height: 2;
+            background: #f8fafc;
+            padding: 18px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+        .cloze-input {
+            padding: 4px 10px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 0.98rem;
+            font-weight: 600;
+            color: var(--primary);
+            background: white;
+            width: 190px;
+            margin: 0 4px;
+            transition: all 0.2s;
+        }
+        .cloze-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.1);
+        }
+        .cloze-input.correct {
+            background-color: var(--correct-bg);
+            border-color: var(--correct-border);
+            color: var(--correct-text);
+        }
+        .cloze-input.wrong {
+            background-color: var(--wrong-bg);
+            border-color: var(--wrong-border);
+            color: var(--wrong-text);
+        }
+        .cloze-answer-hint {
+            display: inline-block;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--correct-text);
+            background: var(--correct-bg);
+            padding: 1px 8px;
+            border-radius: 4px;
+            margin-left: 4px;
+        }
+        /* Vrai / Faux */
+        .vf-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 15px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        .vf-row.correct {
+            background-color: var(--correct-bg);
+            border-color: var(--correct-border);
+            color: var(--correct-text);
+        }
+        .vf-row.wrong {
+            background-color: var(--wrong-bg);
+            border-color: var(--wrong-border);
+            color: var(--wrong-text);
+        }
+        .vf-statement {
+            flex: 1;
+            min-width: 240px;
+        }
+        .vf-choices {
+            display: flex;
+            gap: 12px;
+        }
+        .vf-choices label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            padding: 5px 12px;
+            border-radius: 6px;
+            background: rgba(255,255,255,0.7);
+            border: 1px solid #cbd5e1;
+        }
+        .correction-box {
+            display: none;
+            margin-top: 16px;
+            padding: 15px;
+            background-color: #f8fafc;
+            border-left: 4px solid var(--secondary);
+            border-radius: 6px;
+            font-size: 0.92rem;
+        }
+        .correction-box.visible {
+            display: block;
+        }
+        .correction-title {
+            font-weight: 700;
+            color: var(--secondary);
+            margin-bottom: 6px;
+        }
+        .result-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            margin-left: 8px;
+        }
+        .badge-perfect { background: #dcfce7; color: #166534; }
+        .badge-partial { background: #fef3c7; color: #92400e; }
+        .badge-zero { background: #fee2e2; color: #991b1b; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>UE11 Sciences Humaines et Sociales — Introduction à la Santé Publique (Série 2)</h1>
+        <p>Entraînement inédit (25 questions : QCM à nombre variable de bonnes réponses, Vrai/Faux et Textes à trous)</p>
+    </header>
+
+    <div class="controls-bar">
+        <div class="score-display" id="scoreDisplay">Note : -- / 25</div>
+        <div class="btn-group">
+            <button class="btn-secondary" onclick="resetQuiz()">Réinitialiser</button>
+            <button class="btn-primary" onclick="gradeQuiz()">Corriger le devoir</button>
+        </div>
+    </div>
+
+    <div id="quizContainer"></div>
+</div>
+
+<script>
+const questions = [
+    {
+        id: 1,
+        type: "qcm",
+        tag: "I. Qu'est-ce que la santé ? - Capital santé",
+        question: "Concernant l'évolution du capital santé au cours de la vie :",
+        options: [
+            "Le capital santé reste strictement constant de la naissance jusqu'à un âge avancé.",
+            "Avec le vieillissement, le système immunitaire diminue, ce qui favorise l'apparition de maladies comme le cancer.",
+            "Les comportements individuels (comme la consommation d'alcool ou de tabac) n'ont aucune influence sur le capital santé.",
+            "Chacun décide de la manière dont il gère son capital santé.",
+            "Une personne atteinte d'une maladie chronique a logiquement une perception moins bonne de sa santé."
+        ],
+        correct: [1, 3, 4], // 3 bonnes réponses
+        explanation: "<strong>Réponses exactes : B, D, E (3 bonnes réponses).</strong><br>• A est faux : la santé n'est pas stable au cours de la vie, le capital santé diminue avec l'âge.<br>• C est faux : les comportements individuels ont un impact direct sur le capital santé."
+    },
+    {
+        id: 2,
+        type: "vf",
+        tag: "I. Épidémiologie sociale",
+        question: "Vrai ou Faux concernant le bien-être social et l'épidémiologie sociale :",
+        statements: [
+            { text: "L'étude d'un « état complet de bien-être social » constitue ce qu'on appelle l'épidémiologie sociale.", answer: true },
+            { text: "Les études d'épidémiologie sociale sont très nombreuses en France mais quasi inexistantes au Royaume-Uni.", answer: false },
+            { text: "Le bien-être social englobe des notions comme le fait d'avoir des amis, du soutien familial ou d'être heureux au travail.", answer: true },
+            { text: "Les conflits de voisinage à long terme n'ont aucun impact démontré sur la mortalité.", answer: false }
+        ],
+        explanation: "<strong>Correction :</strong><br>• 1. <strong>Vrai</strong>.<br>• 2. <strong>Faux</strong> : c'est l'inverse, il y a peu d'études françaises d'épidémiologie sociale mais de nombreuses études au <strong>Royaume-Uni</strong>.<br>• 3. <strong>Vrai</strong>.<br>• 4. <strong>Faux</strong> : une étude britannique a montré une <strong>surmortalité</strong> chez les personnes ayant des situations conflictuelles durables avec leur voisinage."
+    },
+    {
+        id: 3,
+        type: "qcm",
+        tag: "II. Qu'est-ce que la santé publique ?",
+        question: "Selon l'Institut de médecine et le cours sur la santé publique actuelle :",
+        options: [
+            "La mission de la santé publique selon l'Institut de médecine est de « satisfaire l'intérêt de la société en garantissant des conditions dans lesquelles les gens peuvent être en bonne santé ».",
+            "La santé publique repose uniquement sur l'intuition clinique sans fondement scientifique.",
+            "La santé publique se traduit par des actions collectives via des programmes, des services et des institutions.",
+            "Comprendre les bienfaits de l'activité physique au XXIe siècle a été comparé dans un éditorial à la découverte de la pénicilline par Fleming au XXe siècle.",
+            "L'éducation de l'individu aux principes de l'hygiène personnelle correspond à l'éducation à la santé."
+        ],
+        correct: [0, 2, 3, 4], // 4 bonnes réponses
+        explanation: "<strong>Réponses exactes : A, C, D, E (4 bonnes réponses).</strong><br>• B est faux : la santé publique est fondée sur un ensemble de <strong>connaissances scientifiques</strong>, d'habiletés et de compétences."
+    },
+    {
+        id: 4,
+        type: "cloze",
+        tag: "II. Définition de Winslow (1920)",
+        question: "Complétez cet extrait de la définition de la santé publique selon Winslow :",
+        parts: [
+            "La santé publique passe par les efforts coordonnés de la communauté pour l'",
+            " de l'environnement, le contrôle des ",
+            " dans la population, et le développement des dispositifs ",
+            " qui assureront à chacun un niveau de vie adéquat pour le maintien de la santé."
+        ],
+        blanks: [
+            { answers: ["assainissement"], placeholder: "mot 1..." },
+            { answers: ["infections"], placeholder: "mot 2..." },
+            { answers: ["sociaux"], placeholder: "adjectif..." }
+        ],
+        explanation: "<strong>Réponses attendues :</strong> 1. <em>assainissement</em> | 2. <em>infections</em> | 3. <em>sociaux</em>."
+    },
+    {
+        id: 5,
+        type: "qcm",
+        tag: "II.A. Surveillance épidémiologique - Covid-19",
+        question: "Concernant la chronologie et les mesures liées à la pandémie de Covid-19 évoquées dans le cours :",
+        options: [
+            "L'épicentre européen initial de la maladie en janvier 2020 se situait à Bergame, en Italie.",
+            "Le contrôle des infections en 2020-2021 a reposé sur le confinement, la distanciation sociale, le port du masque, le lavage des mains et la vaccination.",
+            "La protection collective contre le Covid-19 s'est appuyée sur la vaccination et l'immunité collective.",
+            "Le confinement en France au printemps 2020 a duré exactement six mois.",
+            "La surveillance épidémiologique permet notamment d'identifier l'apparition et la circulation d'un nouveau variant."
+        ],
+        correct: [0, 1, 2, 4], // 4 bonnes réponses
+        explanation: "<strong>Réponses exactes : A, B, C, E (4 bonnes réponses).</strong><br>• D est faux : le confinement a eu lieu du <strong>17 mars au 11 mai 2020</strong> (soit un peu moins de deux mois)."
+    },
+    {
+        id: 6,
+        type: "qcm",
+        tag: "II.A. Facteurs de risque et protecteurs",
+        question: "Parmi les éléments suivants, lesquels sont cités dans le cours comme des facteurs protecteurs ou de risque avérés ?",
+        options: [
+            "La sédentarité est un facteur de risque de 56 maladies et symptômes différents.",
+            "Le tabac est un facteur de risque de multiples pathologies, dont le cancer du poumon.",
+            "Ne pas fumer et limiter sa consommation d'alcool sont des facteurs protecteurs.",
+            "Avoir une activité physique régulière est un facteur protecteur.",
+            "Une consommation élevée d'alcool constitue un facteur protecteur contre les maladies chroniques."
+        ],
+        correct: [0, 1, 2, 3], // 4 bonnes réponses
+        explanation: "<strong>Réponses exactes : A, B, C, D (4 bonnes réponses).</strong><br>• E est faux : l'abus d'alcool est un facteur de risque (c'est le fait de <strong>ne pas consommer trop d'alcool</strong> qui est protecteur)."
+    },
+    {
+        id: 7,
+        type: "qcm",
+        tag: "II.A. Médecine clinique vs Santé publique",
+        question: "Concernant la médecine clinique (le soin) par opposition à la santé publique :",
+        options: [
+            "La médecine clinique s'adresse à un seul individu / patient.",
+            "La médecine clinique privilégie une approche curative.",
+            "La médecine clinique procède par une approche individuelle par pathologie (approche par organe).",
+            "La médecine clinique agit par public cible et par facteurs de risque à l'échelle d'un pays.",
+            "La santé publique utilise notamment des méthodes épidémiologiques, législatives et sociologiques."
+        ],
+        correct: [0, 1, 2, 4], // 4 bonnes réponses
+        explanation: "<strong>Réponses exactes : A, B, C, E (4 bonnes réponses).</strong><br>• D est faux : l'approche populationnelle par public cible et facteurs de risque caractérise la <strong>santé publique</strong>."
+    },
+    {
+        id: 8,
+        type: "vf",
+        tag: "II. Déterminants de la santé",
+        question: "Vrai ou Faux sur les déterminants de l'état de santé d'une population :",
+        statements: [
+            { text: "Le sexe et la biologie font partie des déterminants intrinsèques de la santé.", answer: true },
+            { text: "Certains gènes peuvent être codants pour des maladies chroniques.", answer: true },
+            { text: "Une mauvaise alimentation et l'inactivité physique sont des déterminants intrinsèques non modifiables.", answer: false },
+            { text: "L'écologie au sens large renvoie aux caractéristiques sociales de l'environnement.", answer: true }
+        ],
+        explanation: "<strong>Correction :</strong><br>• 1. <strong>Vrai</strong>.<br>• 2. <strong>Vrai</strong>.<br>• 3. <strong>Faux</strong> : ce sont des <strong>déterminants extrinsèques individuels</strong> (modifiables).<br>• 4. <strong>Vrai</strong>."
+    },
+    {
+        id: 9,
+        type: "qcm",
+        tag: "III. Les dix missions essentielles",
+        question: "Dans l'organisation des dix missions essentielles de la santé publique, quelle est l'unique mission qui appartient à l'axe « Évaluation » ?",
+        options: [
+            "Faire du diagnostic et traiter les risques sanitaires et leurs causes profondes.",
+            "Renforcer, soutenir et mobiliser les communautés et les partenariats.",
+            "Créer, défendre et mettre en œuvre des politiques, des plans et des lois.",
+            "Constituer une main-d'œuvre diversifiée et qualifiée.",
+            "Améliorer et innover grâce à l'évaluation, la recherche et l'amélioration de la qualité."
+        ],
+        correct: [0], // 1 seule bonne réponse !
+        explanation: "<strong>Réponse exacte : A (1 seule bonne réponse).</strong><br>• A appartient à l'axe <strong>Évaluation</strong>.<br>• B et C appartiennent à l'axe <strong>Élaboration de politiques</strong>.<br>• D et E appartiennent à l'axe <strong>Assurance</strong>."
+    },
+    {
+        id: 10,
+        type: "cloze",
+        tag: "III. Les dix missions essentielles - Assurance",
+        question: "Complétez les missions de l'axe « Assurance » des dix missions essentielles de la santé publique :",
+        parts: [
+            "L'axe Assurance consiste notamment à permettre un accès ",
+            " aux soins, à constituer une main-d'œuvre diversifiée et ",
+            ", et à innover grâce à la recherche et à l'amélioration de la ",
+            "."
+        ],
+        blanks: [
+            { answers: ["équitable", "equitable"], placeholder: "adjectif 1..." },
+            { answers: ["qualifiée", "qualifiee"], placeholder: "adjectif 2..." },
+            { answers: ["qualité", "qualite"], placeholder: "nom..." }
+        ],
+        explanation: "<strong>Réponses attendues :</strong> 1. <em>équitable</em> | 2. <em>qualifiée</em> | 3. <em>qualité</em>."
+    },
+    {
+        id: 11,
+        type: "qcm",
+        tag: "IV. Fonctions de la santé publique",
+        question: "Concernant la fonction de « Surveillance - Observation » de la santé publique :",
+        options: [
+            "Elle vise à évaluer l'état de santé de la population et à lutter contre les épidémies et pandémies.",
+            "Le système MDO signifie Maladies à Dépistage Optionnel.",
+            "La méningite est un exemple de maladie à déclaration obligatoire.",
+            "Elle permet de faciliter l'accès aux soins en surveillant la répartition démographique des professionnels de santé.",
+            "Elle s'intéresse aux maladies infectieuses mais également aux maladies chroniques, aux cancers et aux maladies cardiovasculaires."
+        ],
+        correct: [0, 2, 3, 4], // 4 bonnes réponses
+        explanation: "<strong>Réponses exactes : A, C, D, E (4 bonnes réponses).</strong><br>• B est faux : MDO signifie <strong>Maladies à Déclaration Obligatoire</strong>."
+    },
+    {
+        id: 12,
+        type: "qcm",
+        tag: "IV. Interventions vs Soins",
+        question: "Quelle est la distinction exacte entre les interventions de santé publique (avant les premiers signes) et les soins (après les premiers signes) ?",
+        options: [
+            "La prévention primaire et la prévention secondaire interviennent toutes deux avant l'apparition des premiers signes cliniques.",
+            "La prévention secondaire intervient uniquement avant que la maladie ne soit biologiquement apparue.",
+            "Dès la présence de symptômes, plaintes, gênes ou douleurs, on parle de diagnostic précoce : la personne est déjà malade.",
+            "La gestion des maladies chroniques fait partie des soins intervenant après les premiers signes de la maladie.",
+            "Dans le dépistage du cancer du sein, l'identification de tumeurs de petite taille permet une guérison plus aisée."
+        ],
+        correct: [0, 2, 3, 4], // 4 bonnes réponses
+        explanation: "<strong>Réponses exactes : A, C, D, E (4 bonnes réponses).</strong><br>• B est faux : la prévention secondaire se met en place <strong>une fois la maladie apparue</strong> (mais avant les premiers signes cliniques/symptômes), afin de la détecter le plus tôt possible."
+    },
+    {
+        id: 13,
+        type: "vf",
+        tag: "V. Démographie en santé publique",
+        question: "Vrai ou Faux concernant la démographie :",
+        statements: [
+            { text: "L'étude de l'état et des mouvements de la population relève de la démographie.", answer: true },
+            { text: "L'INSEE est l'Institut National de la Santé et de l'Épidémiologie Environnementale.", answer: false },
+            { text: "L'INED est spécialisé dans l'étude des populations en France.", answer: true },
+            { text: "L'espérance de vie et les taux de natalité sont des indicateurs étudiés en démographie.", answer: true }
+        ],
+        explanation: "<strong>Correction :</strong><br>• 1. <strong>Vrai</strong>.<br>• 2. <strong>Faux</strong> : INSEE signifie <strong>Institut National de la Statistique et des Études Économiques</strong>.<br>• 3. <strong>Vrai</strong> (Institut National d'Études Démographiques).<br>• 4. <strong>Vrai</strong>."
+    },
+    {
+        id: 14,
+        type: "qcm",
+        tag: "V. Épidémiologie",
+        question: "À propos de l'épidémiologie et de ses sous-disciplines :",
+        options: [
+            "L'épidémiologie consiste à décrire les problèmes de santé dans la population, rechercher leurs déterminants et évaluer les actions entreprises.",
+            "L'épidémiologie analytique est également appelée épidémiologie étiologique.",
+            "L'épidémiologie évaluative utilise des critères spécifiques pour mesurer l'impact d'un programme (comme la lutte contre le cancer).",
+            "L'épidémiologie descriptive permet de connaître quelles sont les principales maladies chroniques dans une population.",
+            "L'épidémiologie évaluative a pour seul but de découvrir de nouveaux virus."
+        ],
+        correct: [0, 1, 2, 3], // 4 bonnes réponses
+        explanation: "<strong>Réponses exactes : A, B, C, D (4 bonnes réponses).</strong><br>• E est faux : l'épidémiologie évaluative évalue l'<strong>efficacité des programmes de santé publique</strong>."
+    },
+    {
+        id: 15,
+        type: "cloze",
+        tag: "V. Disciplines de la santé publique",
+        question: "Complétez le texte concernant les sciences humaines, sociales et économiques en santé publique :",
+        parts: [
+            "L'",
+            " de la santé étudie la place du système de soins dans l'économie générale ainsi que le système de protection ",
+            ". Par ailleurs, la sociologie et l'",
+            " étudient les pratiques des acteurs sociaux et des institutions."
+        ],
+        blanks: [
+            { answers: ["économie", "economie"], placeholder: "discipline 1..." },
+            { answers: ["sociale"], placeholder: "adjectif..." },
+            { answers: ["anthropologie"], placeholder: "discipline 2..." }
+        ],
+        explanation: "<strong>Réponses attendues :</strong> 1. <em>économie</em> | 2. <em>sociale</em> | 3. <em>anthropologie</em>."
+    },
+    {
+        id: 16,
+        type: "qcm",
+        tag: "VI. Partenaires du système de santé publique",
+        question: "Parmi les acteurs suivants, lesquels sont cités dans le chapitre VI comme partenaires du système de santé publique ?",
+        options: [
+            "Les professionnels de santé",
+            "Les gouvernements et infrastructures de santé publique (conseil scientifique, conseil public...)",
+            "L'université",
+            "Les médias et les réseaux sociaux",
+            "Les laboratoires pharmaceutiques vétérinaires exclusivement"
+        ],
+        correct: [0, 1, 2, 3], // 4 bonnes réponses
+        explanation: "<strong>Réponses exactes : A, B, C, D (4 bonnes réponses).</strong><br>Ce sont exactement les 4 catégories d'acteurs listées en haut de la page 11 du livret."
+    },
+    {
+        id: 17,
+        type: "qcm",
+        tag: "VI. Santé publique vs Santé communautaire",
+        question: "Concernant les différences entre santé publique et santé communautaire :",
+        options: [
+            "La population française est décrite comme extrêmement hétérogène sur les plans sociétal, culturel et éducationnel.",
+            "Une communauté spécifique (comme les étudiants en PASS) est plus restreinte et plus homogène.",
+            "La santé communautaire repose sur une collectivité totalement passive qui subit les décisions sanitaires.",
+            "La santé publique s'intéresse à la population en général.",
+            "La santé communautaire s'intéresse à un groupe spécifique avec sa participation active."
+        ],
+        correct: [0, 1, 3, 4], // 4 bonnes réponses
+        explanation: "<strong>Réponses exactes : A, B, D, E (4 bonnes réponses).</strong><br>• C est faux : c'est la santé publique qui gère une collectivité dite « passive », tandis que la santé communautaire <strong>exige l'implication et la participation de la communauté</strong>."
+    },
+    {
+        id: 18,
+        type: "qcm",
+        tag: "Synthèse - Maintien de l'état de santé",
+        question: "Comment la santé publique remplit-elle sa fonction de « Maintenir l'état de santé de la population » selon le tableau du cours (page 9) ?",
+        options: [
+            "En répondant aux besoins de santé de la population en passant par l'organisation du système de santé.",
+            "En assurant la qualité et la sécurité des soins.",
+            "En supprimant totalement tout financement des hôpitaux publics.",
+            "En développant uniquement la chirurgie esthétique.",
+            "En interdisant toute action de prévention."
+        ],
+        correct: [0, 1], // 2 bonnes réponses !
+        explanation: "<strong>Réponses exactes : A, B (2 bonnes réponses).</strong><br>Dans le tableau page 9, face à « Maintenir l'état de santé de la population », les deux objectifs indiqués sont : <em>Répondre aux besoins de santé de la population en passant par l'organisation du système de santé</em> et <em>Assurer la qualité et sécurité des soins</em>."
+    },
+    {
+        id: 19,
+        type: "vf",
+        tag: "Synthèse - Environnement et urbain",
+        question: "Vrai ou Faux concernant l'environnement et la santé :",
+        statements: [
+            { text: "Un îlot urbain est un endroit dépourvu de verdure où la température peut être supérieure de 5°C.", answer: true },
+            { text: "L'assainissement de l'environnement (hygiène du milieu) reste une problématique majeure en France métropolitaine aujourd'hui.", answer: false },
+            { text: "La qualité de l'eau et de l'air sont des déterminants extrinsèques collectifs de la santé.", answer: true },
+            { text: "La pauvreté et le transport influencent l'état de santé d'une population.", answer: true }
+        ],
+        explanation: "<strong>Correction :</strong><br>• 1. <strong>Vrai</strong>.<br>• 2. <strong>Faux</strong> : le cours précise que l'assainissement de l'environnement <strong>n'est plus une problématique en France</strong>, contrairement à plus de la moitié des pays du monde.<br>• 3. <strong>Vrai</strong>.<br>• 4. <strong>Vrai</strong>."
+    },
+    {
+        id: 20,
+        type: "cloze",
+        tag: "VI. Responsabilité populationnelle",
+        question: "Complétez le texte sur la responsabilité populationnelle :",
+        parts: [
+            "La santé publique correspond à la responsabilité ",
+            ", également appelée responsabilité ",
+            ". Son objectif ultime est d'améliorer l'état de santé et de ",
+            " de la population."
+        ],
+        blanks: [
+            { answers: ["populationnelle"], placeholder: "adjectif 1..." },
+            { answers: ["sociale"], placeholder: "adjectif 2..." },
+            { answers: ["bien-être", "bien etre", "bienêtre"], placeholder: "nom..." }
+        ],
+        explanation: "<strong>Réponses attendues :</strong> 1. <em>populationnelle</em> | 2. <em>sociale</em> | 3. <em>bien-être</em>."
+    },
+    {
+        id: 21,
+        type: "qcm",
+        tag: "I. Définition de la santé - Approches",
+        question: "Parmi les affirmations suivantes sur la définition de la santé, lesquelles sont exactes ?",
+        options: [
+            "La définition de l'OMS (1946) repose sur trois dimensions : physique, mentale et sociale.",
+            "Selon la définition de l'OMS, la santé consiste uniquement en l'absence d'infirmité.",
+            "La critique principale de la définition de l'OMS porte sur la difficulté à définir concrètement un « état complet de bien-être ».",
+            "Le bien-être physique se traduit par l'absence de douleur, de déficience, de symptôme et de maladie chronique.",
+            "Les conceptions modernes définissent la santé comme une capacité d'adaptabilité et un équilibre."
+        ],
+        correct: [0, 2, 3, 4], // 4 bonnes réponses
+        explanation: "<strong>Réponses exactes : A, C, D, E (4 bonnes réponses).</strong><br>• B est faux : la définition précise justement que la santé <strong>ne consiste pas seulement</strong> en une absence de maladie ou d'infirmité."
+    },
+    {
+        id: 22,
+        type: "qcm",
+        tag: "II. Disciplines associées à la santé publique",
+        question: "Quelles disciplines sont citées page 6 comme étant associées à la santé publique ?",
+        options: [
+            "L'épidémiologie",
+            "La démographie",
+            "La sociologie de la santé",
+            "L'économie de la santé",
+            "Les biostatistiques et l'informatique médicale"
+        ],
+        correct: [0, 1, 2, 3, 4], // 5 bonnes réponses (toutes vraies) !
+        explanation: "<strong>Réponses exactes : A, B, C, D, E (Toutes les propositions sont exactes !).</strong><br>Toutes ces disciplines sont explicitement énumérées page 6 du livret."
+    },
+    {
+        id: 23,
+        type: "qcm",
+        tag: "IV. Prévention et Dépistage",
+        question: "Concernant la prévention et le dépistage en santé publique :",
+        options: [
+            "La prévention consiste à adopter de bons comportements et une bonne hygiène de vie pour conserver son capital santé le plus longtemps possible.",
+            "Lutter contre la sédentarité est présenté comme le plus simple des messages de prévention.",
+            "Le dépistage organisé du cancer du sein en France repose sur une mammographie tous les 5 ans.",
+            "En cas de maladie chronique où la guérison n'est pas possible, la médecine clinique passe du « guérir » au « soigner ».",
+            "L'identification des facteurs de risque fait partie de la prévention/protection dans le continuum de santé."
+        ],
+        correct: [0, 1, 3, 4], // 4 bonnes réponses
+        explanation: "<strong>Réponses exactes : A, B, D, E (4 bonnes réponses).</strong><br>• C est faux : la mammographie de dépistage se fait <strong>tous les deux ans</strong> (chez les femmes de 50 à 74 ans)."
+    },
+    {
+        id: 24,
+        type: "vf",
+        tag: "Synthèse - Études et exemples du cours",
+        question: "Vrai ou Faux sur les exemples précis cités par le professeur dans le livret :",
+        statements: [
+            { text: "L'étude britannique sur la solitude montre une surmortalité uniquement après une semaine d'isolement.", answer: false },
+            { text: "L'étude épidémiologique à Cuba montre qu'une sieste de moins de 20 minutes est bénéfique pour la santé.", answer: true },
+            { text: "L'écart d'espérance de vie de 6 ans entre un ouvrier non qualifié et un cadre est mesuré à l'âge de 35 ans.", answer: true },
+            { text: "La maladie d'Alzheimer possède aujourd'hui un facteur de risque génétique unique qui explique 100 % des cas.", answer: false }
+        ],
+        explanation: "<strong>Correction :</strong><br>• 1. <strong>Faux</strong> : il s'agit de personnes souffrant de solitude <strong>à long terme (plusieurs années)</strong>.<br>• 2. <strong>Vrai</strong> (seuil maximal de 20 minutes).<br>• 3. <strong>Vrai</strong>.<br>• 4. <strong>Faux</strong> : le cours cite la maladie d'Alzheimer parmi les maladies pour lesquelles on n'a pas encore identifié de facteurs de risque."
+    },
+    {
+        id: 25,
+        type: "qcm",
+        tag: "Synthèse générale - UE11",
+        question: "Quelle est l'unique proposition fausse (attention : cochez uniquement l'affirmation FAUSSE) parmi les suivantes ?",
+        options: [
+            "La santé publique est une discipline autonome qui s'occupe de l'état sanitaire d'une collectivité.",
+            "La santé publique englobe les aspects curatif, préventif, éducatif et social.",
+            "La médecine clinique utilise principalement une approche populationnelle.",
+            "Le droit et la géographie contribuent à la compréhension des phénomènes de santé publique.",
+            "L'éducation à la santé vise à informer et éduquer l'individu aux principes d'hygiène et de prévention."
+        ],
+        correct: [2], // 1 seule réponse attendue (l'affirmation fausse)
+        explanation: "<strong>Réponse attendue : C (c'est l'unique affirmation fausse !).</strong><br>• C est faux car la médecine clinique utilise une approche <strong>individuelle</strong>, tandis que l'approche populationnelle est propre à la santé publique. Toutes les autres propositions (A, B, D, E) sont vraies."
+    }
+];
+
+function renderQuiz() {
+    const container = document.getElementById('quizContainer');
+    container.innerHTML = '';
+
+    questions.forEach((q, qIndex) => {
+        const card = document.createElement('div');
+        card.className = 'qcm-card';
+        card.id = `qcm-${qIndex}`;
+
+        let typeLabel = '';
+        if (q.type === 'qcm') typeLabel = 'QCM (choix multiples)';
+        else if (q.type === 'vf') typeLabel = 'Vrai / Faux';
+        else if (q.type === 'cloze') typeLabel = 'Texte à trous';
+
+        let bodyHtml = '';
+
+        if (q.type === 'qcm') {
+            const letters = ['A', 'B', 'C', 'D', 'E'];
+            let optionsHtml = '';
+            q.options.forEach((opt, optIndex) => {
+                optionsHtml += `
+                    <label class="option-label" id="label-${qIndex}-${optIndex}">
+                        <input type="checkbox" name="q${qIndex}" value="${optIndex}">
+                        <span class="option-letter">${letters[optIndex]}.</span>
+                        <span>${opt}</span>
+                    </label>
+                `;
+            });
+            bodyHtml = `<div class="options-list">${optionsHtml}</div>`;
+        } 
+        else if (q.type === 'vf') {
+            let rowsHtml = '';
+            q.statements.forEach((stmt, sIndex) => {
+                rowsHtml += `
+                    <div class="vf-row" id="vf-row-${qIndex}-${sIndex}">
+                        <div class="vf-statement"><strong>${sIndex + 1}.</strong> ${stmt.text}</div>
+                        <div class="vf-choices">
+                            <label>
+                                <input type="radio" name="vf-${qIndex}-${sIndex}" value="true"> Vrai
+                            </label>
+                            <label>
+                                <input type="radio" name="vf-${qIndex}-${sIndex}" value="false"> Faux
+                            </label>
+                        </div>
+                    </div>
+                `;
+            });
+            bodyHtml = `<div class="options-list">${rowsHtml}</div>`;
+        } 
+        else if (q.type === 'cloze') {
+            let clozeHtml = '<div class="cloze-container">';
+            q.parts.forEach((part, pIndex) => {
+                clozeHtml += part;
+                if (pIndex < q.blanks.length) {
+                    clozeHtml += `<input type="text" class="cloze-input" id="cloze-${qIndex}-${pIndex}" placeholder="${q.blanks[pIndex].placeholder}" autocomplete="off"><span id="cloze-hint-${qIndex}-${pIndex}"></span>`;
+                }
+            });
+            clozeHtml += '</div>';
+            bodyHtml = clozeHtml;
+        }
+
+        card.innerHTML = `
+            <div class="qcm-header">
+                <div>
+                    <span class="qcm-num">Question ${q.id} / 25</span>
+                    <span class="qcm-type-badge">${typeLabel}</span>
+                    <span id="badge-${qIndex}"></span>
+                </div>
+                <span class="qcm-tag">${q.tag}</span>
+            </div>
+            <div class="qcm-question">${q.question}</div>
+            ${bodyHtml}
+            <div class="correction-box" id="corr-${qIndex}">
+                <div class="correction-title">Correction détaillée :</div>
+                <div>${q.explanation}</div>
+            </div>
+        `;
+        container.appendChild(card);
+    });
+}
+
+function normalizeText(str) {
+    return str
+        .toLowerCase()
+        .trim()
+        .normalize("NFD")
+        .replace(/[̀-ͯ]/g, "")
+        .replace(/['’\-]/g, " ");
+}
+
+function gradeQuiz() {
+    let totalScore = 0;
+
+    questions.forEach((q, qIndex) => {
+        let qScore = 0;
+        let badgeClass = 'badge-zero';
+        let badgeText = '0 / 1 pt';
+
+        if (q.type === 'qcm') {
+            const checkboxes = document.querySelectorAll(`input[name="q${qIndex}"]`);
+            const selected = [];
+            checkboxes.forEach((cb, idx) => {
+                if (cb.checked) selected.push(idx);
+                cb.disabled = true;
+            });
+
+            let errors = 0;
+            for (let i = 0; i < q.options.length; i++) {
+                const label = document.getElementById(`label-${qIndex}-${i}`);
+                label.classList.remove('correct', 'wrong', 'missed');
+
+                const isCorrect = q.correct.includes(i);
+                const isSelected = selected.includes(i);
+
+                if (isCorrect && isSelected) {
+                    label.classList.add('correct');
+                } else if (!isCorrect && isSelected) {
+                    label.classList.add('wrong');
+                    errors++;
+                } else if (isCorrect && !isSelected) {
+                    label.classList.add('missed');
+                    errors++;
+                }
+            }
+
+            if (errors === 0) {
+                qScore = 1;
+                badgeClass = 'badge-perfect';
+                badgeText = '1 / 1 pt';
+            } else if (errors === 1) {
+                qScore = 0.5;
+                badgeClass = 'badge-partial';
+                badgeText = '0,5 / 1 pt (1 discordance)';
+            } else if (errors === 2) {
+                qScore = 0.2;
+                badgeClass = 'badge-partial';
+                badgeText = '0,2 / 1 pt (2 discordances)';
+            } else {
+                qScore = 0;
+                badgeClass = 'badge-zero';
+                badgeText = `0 / 1 pt (${errors} discordances)`;
+            }
+        }
+        else if (q.type === 'vf') {
+            let correctCount = 0;
+            q.statements.forEach((stmt, sIndex) => {
+                const radios = document.querySelectorAll(`input[name="vf-${qIndex}-${sIndex}"]`);
+                let userVal = null;
+                radios.forEach(r => {
+                    if (r.checked) userVal = (r.value === 'true');
+                    r.disabled = true;
+                });
+
+                const row = document.getElementById(`vf-row-${qIndex}-${sIndex}`);
+                row.classList.remove('correct', 'wrong');
+
+                if (userVal === stmt.answer) {
+                    row.classList.add('correct');
+                    correctCount++;
+                } else {
+                    row.classList.add('wrong');
+                }
+            });
+
+            qScore = correctCount / q.statements.length;
+            if (qScore === 1) {
+                badgeClass = 'badge-perfect';
+                badgeText = '1 / 1 pt';
+            } else if (qScore > 0) {
+                badgeClass = 'badge-partial';
+                badgeText = `${qScore.toFixed(2).replace('.', ',')} / 1 pt (${correctCount}/${q.statements.length})`;
+            } else {
+                badgeClass = 'badge-zero';
+                badgeText = `0 / 1 pt (0/${q.statements.length})`;
+            }
+        }
+        else if (q.type === 'cloze') {
+            let correctBlanks = 0;
+            q.blanks.forEach((blank, bIndex) => {
+                const input = document.getElementById(`cloze-${qIndex}-${bIndex}`);
+                const hint = document.getElementById(`cloze-hint-${qIndex}-${bIndex}`);
+                input.disabled = true;
+
+                const userNorm = normalizeText(input.value);
+                const acceptedNorms = blank.answers.map(a => normalizeText(a));
+
+                if (userNorm !== "" && acceptedNorms.includes(userNorm)) {
+                    input.classList.add('correct');
+                    correctBlanks++;
+                } else {
+                    input.classList.add('wrong');
+                    hint.innerHTML = `<span class="cloze-answer-hint">${blank.answers[0]}</span>`;
+                }
+            });
+
+            qScore = correctBlanks / q.blanks.length;
+            if (qScore === 1) {
+                badgeClass = 'badge-perfect';
+                badgeText = '1 / 1 pt';
+            } else if (qScore > 0) {
+                badgeClass = 'badge-partial';
+                badgeText = `${qScore.toFixed(2).replace('.', ',')} / 1 pt (${correctBlanks}/${q.blanks.length})`;
+            } else {
+                badgeClass = 'badge-zero';
+                badgeText = `0 / 1 pt (0/${q.blanks.length})`;
+            }
+        }
+
+        totalScore += qScore;
+
+        const badge = document.getElementById(`badge-${qIndex}`);
+        badge.className = `result-badge ${badgeClass}`;
+        badge.textContent = badgeText;
+
+        document.getElementById(`corr-${qIndex}`).classList.add('visible');
+    });
+
+    document.getElementById('scoreDisplay').textContent = `Note : ${totalScore.toFixed(2).replace(/\.00$/, '').replace('.', ',')} / 25`;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function resetQuiz() {
+    document.getElementById('scoreDisplay').textContent = 'Note : -- / 25';
+    renderQuiz();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+renderQuiz();
+</script>
+
+</body>
+</html>

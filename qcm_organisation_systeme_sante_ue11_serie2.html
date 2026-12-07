@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QCM UE11 (Série 2) - Organisation du système de santé (LAS/PASS)</title>
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --primary-light: #eff6ff;
+            --secondary: #0f766e;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #1e293b;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --correct-bg: #dcfce7;
+            --correct-border: #16a34a;
+            --correct-text: #14532d;
+            --wrong-bg: #fee2e2;
+            --wrong-border: #dc2626;
+            --wrong-text: #7f1d1d;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            padding: 20px;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        header {
+            background: linear-gradient(135deg, var(--primary), #1d4ed8);
+            color: white;
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        header h1 {
+            font-size: 1.75rem;
+            margin-bottom: 8px;
+        }
+        header p {
+            font-size: 0.95rem;
+            opacity: 0.9;
+        }
+        .controls-bar {
+            position: sticky;
+            top: 10px;
+            z-index: 100;
+            background: var(--card);
+            padding: 15px 20px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .score-display {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: var(--primary);
+        }
+        .btn-group {
+            display: flex;
+            gap: 10px;
+        }
+        button {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: all 0.2s;
+        }
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+        .btn-primary:hover {
+            background-color: #1e40af;
+        }
+        .btn-secondary {
+            background-color: #e2e8f0;
+            color: var(--text);
+        }
+        .btn-secondary:hover {
+            background-color: #cbd5e1;
+        }
+        .qcm-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .qcm-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .qcm-num {
+            background: var(--primary-light);
+            color: var(--primary);
+            font-weight: 700;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+        }
+        .qcm-type-badge {
+            background: #f1f5f9;
+            color: #475569;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.78rem;
+            margin-left: 6px;
+        }
+        .qcm-tag {
+            color: var(--muted);
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        .qcm-question {
+            font-size: 1.05rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .option-label {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 12px 15px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.15s, border-color 0.15s;
+        }
+        .option-label:hover {
+            background-color: #f1f5f9;
+        }
+        .option-label input[type="checkbox"],
+        .option-label input[type="radio"] {
+            margin-top: 4px;
+            width: 17px;
+            height: 17px;
+            accent-color: var(--primary);
+            cursor: pointer;
+        }
+        .option-letter {
+            font-weight: 700;
+            color: var(--primary);
+            min-width: 20px;
+        }
+        .option-label.correct {
+            background-color: var(--correct-bg);
+            border-color: var(--correct-border);
+            color: var(--correct-text);
+        }
+        .option-label.wrong {
+            background-color: var(--wrong-bg);
+            border-color: var(--wrong-border);
+            color: var(--wrong-text);
+        }
+        .option-label.missed {
+            border: 2px dashed var(--correct-border);
+            background-color: #f0fdf4;
+        }
+        .cloze-container {
+            font-size: 1.02rem;
+            line-height: 2;
+            background: #f8fafc;
+            padding: 18px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+        .cloze-input {
+            padding: 4px 10px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 0.98rem;
+            font-weight: 600;
+            color: var(--primary);
+            background: white;
+            width: 190px;
+            margin: 0 4px;
+            transition: all 0.2s;
+        }
+        .cloze-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.1);
+        }
+        .cloze-input.correct {
+            background-color: var(--correct-bg);
+            border-color: var(--correct-border);
+            color: var(--correct-text);
+        }
+        .cloze-input.wrong {
+            background-color: var(--wrong-bg);
+            border-color: var(--wrong-border);
+            color: var(--wrong-text);
+        }
+        .cloze-answer-hint {
+            display: inline-block;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--correct-text);
+            background: var(--correct-bg);
+            padding: 1px 8px;
+            border-radius: 4px;
+            margin-left: 4px;
+        }
+        .vf-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 15px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        .vf-row.correct {
+            background-color: var(--correct-bg);
+            border-color: var(--correct-border);
+            color: var(--correct-text);
+        }
+        .vf-row.wrong {
+            background-color: var(--wrong-bg);
+            border-color: var(--wrong-border);
+            color: var(--wrong-text);
+        }
+        .vf-statement {
+            flex: 1;
+            min-width: 240px;
+        }
+        .vf-choices {
+            display: flex;
+            gap: 12px;
+        }
+        .vf-choices label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            padding: 5px 12px;
+            border-radius: 6px;
+            background: rgba(255,255,255,0.7);
+            border: 1px solid #cbd5e1;
+        }
+        .correction-box {
+            display: none;
+            margin-top: 16px;
+            padding: 15px;
+            background-color: #f8fafc;
+            border-left: 4px solid var(--secondary);
+            border-radius: 6px;
+            font-size: 0.92rem;
+        }
+        .correction-box.visible {
+            display: block;
+        }
+        .correction-title {
+            font-weight: 700;
+            color: var(--secondary);
+            margin-bottom: 6px;
+        }
+        .result-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            margin-left: 8px;
+        }
+        .badge-perfect { background: #dcfce7; color: #166534; }
+        .badge-partial { background: #fef3c7; color: #92400e; }
+        .badge-zero { background: #fee2e2; color: #991b1b; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>UE11 Sciences Humaines et Sociales — Organisation du système de santé (Série 2)</h1>
+        <p>Entraînement inédit (25 questions : QCM à nombre variable de bonnes réponses, Vrai/Faux et Textes à trous)</p>
+    </header>
+
+    <div class="controls-bar">
+        <div class="score-display" id="scoreDisplay">Note : -- / 25</div>
+        <div class="btn-group">
+            <button class="btn-secondary" onclick="resetQuiz()">Réinitialiser</button>
+            <button class="btn-primary" onclick="gradeQuiz()">Corriger le devoir</button>
+        </div>
+    </div>
+
+    <div id="quizContainer"></div>
+</div>
+
+<script>
+const questions = [{"id": 1, "type": "qcm", "tag": "I. Définition et objectifs du système de santé", "question": "Parmi les objectifs assignés au système de santé dans le tableau page 3, lesquels sont exacts ?", "options": ["Améliorer la santé des populations (agir sur la mortalité, la morbidité et la prévention)", "Répondre aux besoins de soins via un service accessible, de qualité et assurant la continuité des soins (urgences 24h/24)", "Assurer la protection financière afin d'éviter la ruine des individus par les dépenses de santé", "Optimiser les ressources disponibles (humaines, financières, techniques) pour garantir l'efficience et la qualité du système", "Réserver l'accès aux soins d'urgence aux seules personnes disposant d'une assurance privée"], "correct": [0, 1, 2, 3], "explanation": "<strong>Réponses exactes : A, B, C, D (4 bonnes réponses).</strong><br>• E est évidemment faux."}, {"id": 2, "type": "vf", "tag": "II. Équité en santé et gradient socio-économique", "question": "Vrai ou Faux concernant l'équité en santé en France (page 4) :", "statements": [{"text": "En France, on observe un gradient socio-économique marqué avec des écarts importants d'espérance de vie selon le niveau socio-économique.", "answer": true}, {"text": "L'équité en santé consiste à donner exactement la même quantité de soins à chaque citoyen, quel que soit son état de santé.", "answer": false}, {"text": "Agir sur les déterminants sociaux (revenu, logement, éducation) et cibler les populations vulnérables permet de renforcer l'équité.", "answer": true}, {"text": "Le dispositif « 100 % santé » permet un reste à charge zéro sur certains soins afin de lever l'obstacle financier.", "answer": true}], "explanation": "<strong>Correction :</strong><br>• 1. <strong>Vrai</strong>.<br>• 2. <strong>Faux</strong> : donner la même chose à tout le monde définit l'<strong>égalité</strong> ; l'<strong>équité</strong> consiste à adapter les ressources aux besoins de chacun.<br>• 3. <strong>Vrai</strong>.<br>• 4. <strong>Vrai</strong>."}, {"id": 3, "type": "qcm", "tag": "III.A. Rôle du Parlement et de l'État (page 5)", "question": "Concernant le rôle de l'État et du Parlement dans l'administration du système de santé (page 5) :", "options": ["L'État définit les politiques de santé publique (plan tabac, plan cancer...) et assure la formation des professionnels de santé.", "L'État exerce la tutelle de la protection sociale et régule l'offre de soins.", "La loi de politique de santé publique de 2004, la loi HPST de 2009 et la loi de modernisation de 2016 ont été votées par le Parlement.", "L'ONDAM signifie Objectif National de Dépenses de l'Assurance Maladie.", "L'État n'intervient jamais dans le contrôle des normes de qualité et de sécurité des produits de santé."], "correct": [0, 1, 2, 3], "explanation": "<strong>Réponses exactes : A, B, C, D (4 bonnes réponses).</strong><br>• E est faux : l'État assure le respect des normes de qualité et de sécurité des établissements, produits de santé et pratiques professionnelles."}, {"id": 4, "type": "cloze", "tag": "III.A. Organisation territoriale des hôpitaux", "question": "Complétez le texte sur l'organisation des structures de soins sur le territoire (page 6) :", "parts": ["L'État veille à une bonne répartition des structures sanitaires, ", " et ambulatoires sur le territoire national, ainsi qu'à la complémentarité des professionnels afin d'offrir une réponse de ", ", illustrée par exemple par la création des Groupements Hospitaliers de Territoire (", ")."], "blanks": [{"answers": ["médico-sociales", "medico-sociales", "medico sociales"], "placeholder": "adjectif..."}, {"answers": ["proximité", "proximite"], "placeholder": "nom..."}, {"answers": ["GHT"], "placeholder": "sigle..."}], "explanation": "<strong>Réponses attendues :</strong> 1. <em>médico-sociales</em> | 2. <em>proximité</em> | 3. <em>GHT</em>."}, {"id": 5, "type": "qcm", "tag": "III.A. Les 7 agences sanitaires nationales (page 8)", "question": "Parmi les organismes suivants, lesquels font partie des 7 agences sanitaires nationales listées page 8 sur lesquelles s'appuie le Ministère ?", "options": ["Haute Autorité de Santé (HAS) et Agence nationale de sécurité du médicament et des produits de santé (ANSM)", "Agence nationale de sécurité sanitaire de l'alimentation, de l'environnement et du travail (ANSES)", "Établissement français du sang (EFS)", "Institut national du cancer (INCa) et Agence de la biomédecine", "Santé publique France"], "correct": [0, 1, 2, 3, 4], "explanation": "<strong>Réponses exactes : A, B, C, D, E (Toutes les propositions sont exactes !).</strong><br>Ce sont exactement les 7 agences sanitaires numérotées de 1 à 7 page 8."}, {"id": 6, "type": "qcm", "tag": "III.A. Certification des établissements par la HAS (page 8)", "question": "Quels sont les objectifs et critères de la certification des établissements de santé mise en œuvre par la HAS (page 8) ?", "options": ["Évaluer la qualité des soins et des services rendus aux patients", "Garantir la sécurité des soins et des pratiques médicales", "Promouvoir une amélioration continue et aider au pilotage des établissements", "Évaluer trois grands domaines : le patient (droits, parcours), les équipes de soins (compétences, coordination) et l'établissement (management, gestion des risques)", "Remplacer intégralement les médecins hospitaliers par des inspecteurs administratifs"], "correct": [0, 1, 2, 3], "explanation": "<strong>Réponses exactes : A, B, C, D (4 bonnes réponses).</strong><br>• E est évidemment faux."}, {"id": 7, "type": "vf", "tag": "III.A. ANSES, EFS, INCa et Agence de la biomédecine", "question": "Vrai ou Faux sur les missions spécifiques de ces agences sanitaires (pages 10 et 11) :", "statements": [{"text": "L'ANSES délivre les autorisations de mise sur le marché (AMM) des médicaments vétérinaires, produits phytopharmaceutiques et biocides.", "answer": true}, {"text": "L'EFS dispose de 119 sites fixes de collecte et organise 40 000 collectes mobiles chaque année en métropole et dans les DOM.", "answer": true}, {"text": "La stratégie décennale de lutte contre le cancer pilotée par l'INCa couvre la période 2021-2030.", "answer": true}, {"text": "La gestion des greffes d'organes et de la procréation médicalement assistée relève de l'EFS et non de l'Agence de la biomédecine.", "answer": false}], "explanation": "<strong>Correction :</strong><br>• 1. <strong>Vrai</strong>.<br>• 2. <strong>Vrai</strong>.<br>• 3. <strong>Vrai</strong>.<br>• 4. <strong>Faux</strong> : le prélèvement, les greffes d'organes/tissus/cellules, la procréation, l'embryologie et la génétique humaine relèvent de l'<strong>Agence de la biomédecine</strong>."}, {"id": 8, "type": "qcm", "tag": "III.A. Santé publique France (page 12)", "question": "Parmi les attributions suivantes, lesquelles relèvent de Santé publique France (page 12) ?", "options": ["Surveillance épidémiologique des maladies infectieuses (grippe, Covid-19, VIH) et des maladies chroniques (cancers, diabète, MCV)", "Études sur les facteurs environnementaux (pollution, perturbateurs endocriniens, qualité de l'eau et de l'air)", "Campagnes nationales de sensibilisation (tabac, alcool, nutrition, activité physique, vaccination)", "Approvisionnement et distribution des stocks stratégiques de santé en cas de crise sanitaire", "Collaboration avec des instituts de recherche comme l'INSERM, le CNRS et l'Institut Pasteur"], "correct": [0, 1, 2, 3, 4], "explanation": "<strong>Réponses exactes : A, B, C, D, E (Toutes les propositions sont exactes !).</strong><br>Toutes ces missions figurent dans le tableau de synthèse de Santé publique France page 12."}, {"id": 9, "type": "cloze", "tag": "III.B. Exemple du PRS Normandie", "question": "Complétez le texte sur l'exemple de l'ARS Normandie et de son Programme Régional de Santé (page 13) :", "parts": ["Le siège de l'ARS Normandie est situé à ", ". Son PRS s'articule autour de trois axes : construire un maillage lisible et graduel de l'offre de soins en privilégiant la ", ", engager la population dans le virage de la ", ", et renforcer l'attractivité pour les acteurs de santé normands."], "blanks": [{"answers": ["Caen"], "placeholder": "ville..."}, {"answers": ["proximité", "proximite"], "placeholder": "nom 1..."}, {"answers": ["prévention", "prevention"], "placeholder": "nom 2..."}], "explanation": "<strong>Réponses attendues :</strong> 1. <em>Caen</em> | 2. <em>proximité</em> | 3. <em>prévention</em>."}, {"id": 10, "type": "qcm", "tag": "III.B. Régulation territoriale et économique par l'ARS (page 14)", "question": "Dans sa mission de régulation de l'offre de santé en région (page 14), quelle double dimension l'ARS poursuit-elle ?", "options": ["Une dimension territoriale : assurer une meilleure répartition des médecins et de l'offre de soins sur le territoire", "Une dimension économique : assurer une meilleure utilisation des ressources et la maîtrise des dépenses de santé", "Une dimension militaire : gérer les effectifs de l'armée de terre", "Une dimension judiciaire : juger les crimes pénaux à la place des tribunaux", "Une dimension fiscale : collecter l'impôt sur le revenu des particuliers"], "correct": [0, 1], "explanation": "<strong>Réponses exactes : A, B (2 bonnes réponses).</strong><br>Ces deux dimensions (territoriale et économique) sont explicitement mises en avant en bas de la page 14."}, {"id": 11, "type": "qcm", "tag": "III.B. Inspections-contrôles de l'ARS (page 15)", "question": "Dans le cadre de son activité d'inspection-contrôle (page 15), que vérifie l'ARS au sein des établissements sanitaires et médico-sociaux ?", "options": ["Les effectifs, la permanence médicale et la qualification (diplômes) du personnel", "Les conditions d'installation et de fonctionnement des activités de soins (réanimation, maternité, urgences, bloc opératoire)", "Le repérage et la prévention des risques de maltraitance dans les établissements médico-sociaux", "La gestion des déchets d'activités de soins à risques infectieux (DASRI) et le risque légionelles", "La couleur des uniformes des agents municipaux de voirie"], "correct": [0, 1, 2, 3], "explanation": "<strong>Réponses exactes : A, B, C, D (4 bonnes réponses).</strong><br>Tous ces points de contrôle figurent dans les deux premiers encadrés de la page 15."}, {"id": 12, "type": "vf", "tag": "III.C. Compétences sanitaires des municipalités (pages 15 et 16)", "question": "Vrai ou Faux concernant les responsabilités légales des municipalités en matière de santé et d'hygiène (pages 15 et 16) :", "statements": [{"text": "Les municipalités sont légalement responsables de la surveillance et de la purification de l'approvisionnement en eau.", "answer": true}, {"text": "Elles sont chargées du contrôle de la pollution atmosphérique et sonore ainsi que de l'élimination des déchets.", "answer": true}, {"text": "Elles veillent à l'hygiène dans les zones résidentielles, à l'hygiène alimentaire et à l'hygiène industrielle.", "answer": true}, {"text": "Les municipalités n'ont aucune responsabilité concernant la protection contre les radiations.", "answer": false}], "explanation": "<strong>Correction :</strong><br>• 1. <strong>Vrai</strong>.<br>• 2. <strong>Vrai</strong>.<br>• 3. <strong>Vrai</strong>.<br>• 4. <strong>Faux</strong> : la protection contre les radiations fait bien partie de la liste des responsabilités municipales (page 15)."}, {"id": 13, "type": "qcm", "tag": "IV.A. Graphique OCDE - Accès et qualité des soins (page 16)", "question": "En analysant le graphique comparatif OCDE page 16, quelle est l'unique proposition exacte ?", "options": ["La France fait moins bien que la moyenne de l'OCDE sur la couverture vaccinale DTC des enfants (96 % en France vs 93 % OCDE).", "La France fait mieux que la moyenne de l'OCDE sur la protection financière par prépaiement obligatoire (84 % en France vs 75 % OCDE) et sur la population couverte pour les services essentiels (100 % vs 98 %).", "La France prescrit moins d'antibiotiques (16 doses/1000 hab.) que la moyenne de l'OCDE (22 doses/1000 hab.).", "En France, 0 % de la population déclare avoir des besoins en soins médicaux non satisfaits.", "En France, 95 % des femmes de 50 à 69 ans ont réalisé une mammographie de dépistage au cours des deux dernières années."], "correct": [1], "explanation": "<strong>Réponse exacte : B (1 seule bonne réponse).</strong><br>• A est faux : 96 % > 93 % (la France fait mieux).<br>• C est faux : la France prescrit <strong>plus</strong> d'antibiotiques (22 vs 16).<br>• D est faux : 4,1 % déclarent des besoins non satisfaits.<br>• E est faux : 47 % (inférieur à la moyenne OCDE de 55 %)."}, {"id": 14, "type": "cloze", "tag": "IV.B. Classement mondial Legatum", "question": "Complétez le texte sur le classement Legatum des systèmes de santé (page 17) :", "parts": ["Dans le classement mondial réalisé par le think-tank britannique ", ", la France se classe au ", " rang sur ", " pays évalués."], "blanks": [{"answers": ["Legatum"], "placeholder": "nom..."}, {"answers": ["20e", "20ème", "20eme", "vingtième", "vingtieme"], "placeholder": "rang..."}, {"answers": ["167"], "placeholder": "nombre..."}], "explanation": "<strong>Réponses attendues :</strong> 1. <em>Legatum</em> | 2. <em>20e</em> (ou <em>vingtième</em>) | 3. <em>167</em>."}, {"id": 15, "type": "qcm", "tag": "IV.B. Top 10 et pays européens dans le classement Legatum (page 17)", "question": "D'après le tableau du classement Legatum page 17, quels pays figurent devant la France (classée 20e) ?", "options": ["Le Japon (1er), Singapour (2e) et la Corée du Sud (3e)", "La Norvège (4e), Taïwan (5e) et Israël (6e)", "La Suisse (13e), la Finlande (14e), l'Allemagne (16e), l'Italie (17e), le Danemark (18e) et la Belgique (19e)", "Les Pays-Bas (9e) et la Suède (10e)", "L'Espagne (21e) et l'Australie (22e)"], "correct": [0, 1, 2, 3], "explanation": "<strong>Réponses exactes : A, B, C, D (4 bonnes réponses).</strong><br>• E est faux : l'Espagne (21e) et l'Australie (22e) sont classées <strong>juste derrière</strong> la France."}, {"id": 16, "type": "qcm", "tag": "III.A. Tutelle conjointe des directions ministérielles (page 7)", "question": "Parmi les structures suivantes, lesquelles sont placées sous l'autorité du Ministre chargé de la santé (seul ou conjointement avec d'autres ministres, page 7) ?", "options": ["La Direction Générale de la Santé (DGS) et la Direction Générale de l'Offre de Soins (DGOS)", "La Direction de la Sécurité Sociale (DSS) et la Direction Générale de la Cohésion Sociale (DGCS)", "La Direction de la Recherche, des Études, de l'Évaluation et des Statistiques (DREES)", "L'Inspection Générale des Affaires Sociales (IGAS)", "La Direction Générale de la Prévention des Risques (en matière de radioprotection)"], "correct": [0, 1, 2, 3, 4], "explanation": "<strong>Réponses exactes : A, B, C, D, E (Toutes les propositions sont exactes !).</strong><br>Toutes ces directions et inspections sont énumérées en bas de la page 7."}, {"id": 17, "type": "vf", "tag": "III.A. HAS - Évaluation et bonnes pratiques (page 8)", "question": "Vrai ou Faux concernant la Haute Autorité de Santé (HAS) :", "statements": [{"text": "La HAS a été mise en place le 1er janvier 2005.", "answer": true}, {"text": "La HAS accompagne la décision publique par ses avis afin d'optimiser la prise en charge financière collective des biens et services médicaux remboursables.", "answer": true}, {"text": "La HAS appuie les professionnels de santé uniquement dans les hôpitaux publics, et jamais en médecine de ville.", "answer": false}, {"text": "La HAS promeut les bonnes pratiques et le bon usage des soins auprès des usagers.", "answer": true}], "explanation": "<strong>Correction :</strong><br>• 1. <strong>Vrai</strong>.<br>• 2. <strong>Vrai</strong>.<br>• 3. <strong>Faux</strong> : elle agit dans les établissements de santé <strong>et en médecine de ville</strong>.<br>• 4. <strong>Vrai</strong>."}, {"id": 18, "type": "cloze", "tag": "I. Définition OMS du système de santé", "question": "Complétez la définition officielle d'un système de santé selon l'OMS (page 3) :", "parts": ["Selon l'OMS, un système de santé est « la totalité des organisations, ", " et ressources consacrées à la production d'actions visant principalement à améliorer, ", " ou ", " la santé »."], "blanks": [{"answers": ["institutions"], "placeholder": "nom..."}, {"answers": ["maintenir"], "placeholder": "verbe 1..."}, {"answers": ["restaurer"], "placeholder": "verbe 2..."}], "explanation": "<strong>Réponses attendues :</strong> 1. <em>institutions</em> | 2. <em>maintenir</em> | 3. <em>restaurer</em>."}, {"id": 19, "type": "qcm", "tag": "III.B. Fonctionnement des ARS - Exemple pédagogique (page 14)", "question": "Dans l'exemple pédagogique illustrant l'articulation entre COS, SRS et PRAPS d'une ARS (page 14) :", "options": ["Le COS fixe les grandes orientations à 10 ans (ex : réduire la mortalité cardiovasculaire de 20 %, diminuer le nombre de fumeurs de 15 %).", "Le SRS traduit ces orientations en objectifs opérationnels à 5 ans (ex : ouvrir 10 nouveaux centres de santé en zones rurales, augmenter les dépistages précoces).", "Le PRAPS cible les actions sur 5 ans envers les populations précaires (ex : dispositifs mobiles de santé pour les SDF et migrants, partenariats associatifs).", "Le PRAPS s'adresse exclusivement aux cadres supérieurs des grandes métropoles.", "L'ensemble de ces trois volets constitue le Programme Régional de Santé (PRS)."], "correct": [0, 1, 2, 4], "explanation": "<strong>Réponses exactes : A, B, C, E (4 bonnes réponses).</strong><br>• D est faux : le PRAPS cible les <strong>personnes en situation de précarité</strong> (plus démunis)."}, {"id": 20, "type": "qcm", "tag": "II. Équité en santé - Exemples concrets (page 4)", "question": "Parmi les affirmations suivantes sur l'équité en santé en France, quelle est l'unique proposition fausse ?", "options": ["La Complémentaire santé solidaire (CSS) aide les personnes à faibles revenus à financer leurs dépenses de santé.", "L'Aide Médicale de l'État (AME) permet l'accès aux soins des personnes en situation irrégulière.", "Le principe de solidarité nationale de l'Assurance Maladie consiste à ce que chacun cotise selon ses besoins et reçoive selon ses moyens.", "L'équité en santé vise à ce que chaque individu puisse atteindre son meilleur niveau de santé possible grâce à une répartition juste des ressources.", "L'action sur les déterminants sociaux (logement, éducation, revenu) est nécessaire pour réduire les inégalités de santé."], "correct": [2], "explanation": "<strong>Réponse attendue : C (c'est l'unique affirmation fausse !).</strong><br>• C est faux car la formule est inversée : chacun cotise <strong>selon ses moyens</strong> et reçoit <strong>selon ses besoins</strong>."}, {"id": 21, "type": "vf", "tag": "III.A. & III.B. Gouvernance et partenariats", "question": "Vrai ou Faux sur la gouvernance du système de santé :", "statements": [{"text": "Le Ministère chargé de la santé répartit les budgets entre les différents secteurs (hôpitaux, soins ambulatoires, santé mentale, médico-social) et entre les régions.", "answer": true}, {"text": "Le Ministère chargé de la santé agit en lien avec le Ministère de l'Enseignement supérieur et de la Recherche pour la promotion de l'innovation en santé.", "answer": true}, {"text": "L'ANSM a été mise en place en 2012.", "answer": true}, {"text": "Les ARS sont des services privés gérés par des mutuelles régionales sans tutelle de l'État.", "answer": false}], "explanation": "<strong>Correction :</strong><br>• 1. <strong>Vrai</strong>.<br>• 2. <strong>Vrai</strong>.<br>• 3. <strong>Vrai</strong>.<br>• 4. <strong>Faux</strong> : les ARS sont des <strong>établissements publics</strong> placés sous la tutelle des ministères chargés des affaires sociales et de la santé."}, {"id": 22, "type": "qcm", "tag": "IV.A. Points forts et points faibles du système français (OCDE)", "question": "D'après la comparaison avec les pays de l'OCDE (pages 16 et 17), sur quels indicateurs la France obtient-elle de MEILLEURS résultats que la moyenne de l'OCDE ?", "options": ["La couverture de la population pour les services essentiels (100 % vs 98 %)", "La protection financière par prépaiement obligatoire (84 % vs 75 %)", "La couverture vaccinale DTC chez l'enfant (96 % vs 93 %)", "Le dépistage du cancer du sein par mammographie (47 % vs 55 %)", "La consommation d'antibiotiques (22 doses/1000 hab. vs 16 doses/1000 hab.)"], "correct": [0, 1, 2], "explanation": "<strong>Réponses exactes : A, B, C (3 bonnes réponses).</strong><br>Sur le dépistage par mammographie (47 % < 55 %) et la prescription d'antibiotiques (22 > 16), la France est en retrait par rapport à la moyenne de l'OCDE."}, {"id": 23, "type": "cloze", "tag": "III.C. Échelon local - Prévention de proximité", "question": "Complétez le texte sur les structures locales de prévention (page 15) :", "parts": ["Au niveau municipal, les services de Protection Maternelle et Infantile (", ") assurent des soins prénataux et postnataux. Par ailleurs, la ", " du travail et la médecine ", " participent à la mise en œuvre locale des directives nationales de santé publique."], "blanks": [{"answers": ["PMI"], "placeholder": "sigle..."}, {"answers": ["médecine", "medecine"], "placeholder": "mot 1..."}, {"answers": ["scolaire"], "placeholder": "adjectif..."}], "explanation": "<strong>Réponses attendues :</strong> 1. <em>PMI</em> | 2. <em>médecine</em> | 3. <em>scolaire</em>."}, {"id": 24, "type": "qcm", "tag": "III.B. Contrôle des pratiques professionnelles par l'ARS (page 15)", "question": "En partenariat avec l'Assurance Maladie et les Ordres professionnels, sur quelles thématiques les ARS mènent-elles des actions de contrôle et de sensibilisation auprès des professionnels de santé (page 15) ?", "options": ["Les prescriptions médicamenteuses", "Les prescriptions de transports sanitaires", "La justification médicale des prestations", "La conformité des pratiques médicales aux recommandations de bonnes pratiques diffusées par les agences sanitaires", "La fixation des tarifs des consultations à l'étranger"], "correct": [0, 1, 2, 3], "explanation": "<strong>Réponses exactes : A, B, C, D (4 bonnes réponses).</strong><br>Ce sont exactement les 4 thématiques listées dans le dernier encadré de la page 15."}, {"id": 25, "type": "vf", "tag": "Synthèse finale - Livret 13", "question": "Vrai ou Faux pour conclure cette deuxième série :", "statements": [{"text": "La loi HPST (Hôpital, Patients, Santé, Territoires) date de 2009.", "answer": true}, {"text": "Le Schéma Régional de Santé (SRS) est élaboré pour une durée de 10 ans, tandis que le COS est élaboré pour 5 ans.", "answer": false}, {"text": "L'espérance de vie pèse pour 30 % dans le calcul du classement Legatum des systèmes de santé.", "answer": true}, {"text": "L'échelon local du système de santé met en œuvre des actions de vaccination, de dépistage et d'hygiène environnementale.", "answer": true}], "explanation": "<strong>Correction :</strong><br>• 1. <strong>Vrai</strong>.<br>• 2. <strong>Faux</strong> : c'est l'inverse ! Le <strong>COS est sur 10 ans</strong> et le <strong>SRS (ainsi que le PRAPS) est sur 5 ans</strong>.<br>• 3. <strong>Vrai</strong>.<br>• 4. <strong>Vrai</strong>."}];
+
+function renderQuiz() {
+    const container = document.getElementById('quizContainer');
+    container.innerHTML = '';
+
+    questions.forEach((q, qIndex) => {
+        const card = document.createElement('div');
+        card.className = 'qcm-card';
+        card.id = `qcm-${qIndex}`;
+
+        let typeLabel = '';
+        if (q.type === 'qcm') typeLabel = 'QCM (choix multiples)';
+        else if (q.type === 'vf') typeLabel = 'Vrai / Faux';
+        else if (q.type === 'cloze') typeLabel = 'Texte à trous';
+
+        let bodyHtml = '';
+
+        if (q.type === 'qcm') {
+            const letters = ['A', 'B', 'C', 'D', 'E'];
+            let optionsHtml = '';
+            q.options.forEach((opt, optIndex) => {
+                optionsHtml += `
+                    <label class="option-label" id="label-${qIndex}-${optIndex}">
+                        <input type="checkbox" name="q${qIndex}" value="${optIndex}">
+                        <span class="option-letter">${letters[optIndex]}.</span>
+                        <span>${opt}</span>
+                    </label>
+                `;
+            });
+            bodyHtml = `<div class="options-list">${optionsHtml}</div>`;
+        } 
+        else if (q.type === 'vf') {
+            let rowsHtml = '';
+            q.statements.forEach((stmt, sIndex) => {
+                rowsHtml += `
+                    <div class="vf-row" id="vf-row-${qIndex}-${sIndex}">
+                        <div class="vf-statement"><strong>${sIndex + 1}.</strong> ${stmt.text}</div>
+                        <div class="vf-choices">
+                            <label>
+                                <input type="radio" name="vf-${qIndex}-${sIndex}" value="true"> Vrai
+                            </label>
+                            <label>
+                                <input type="radio" name="vf-${qIndex}-${sIndex}" value="false"> Faux
+                            </label>
+                        </div>
+                    </div>
+                `;
+            });
+            bodyHtml = `<div class="options-list">${rowsHtml}</div>`;
+        } 
+        else if (q.type === 'cloze') {
+            let clozeHtml = '<div class="cloze-container">';
+            q.parts.forEach((part, pIndex) => {
+                clozeHtml += part;
+                if (pIndex < q.blanks.length) {
+                    clozeHtml += `<input type="text" class="cloze-input" id="cloze-${qIndex}-${pIndex}" placeholder="${q.blanks[pIndex].placeholder}" autocomplete="off"><span id="cloze-hint-${qIndex}-${pIndex}"></span>`;
+                }
+            });
+            clozeHtml += '</div>';
+            bodyHtml = clozeHtml;
+        }
+
+        card.innerHTML = `
+            <div class="qcm-header">
+                <div>
+                    <span class="qcm-num">Question ${q.id} / 25</span>
+                    <span class="qcm-type-badge">${typeLabel}</span>
+                    <span id="badge-${qIndex}"></span>
+                </div>
+                <span class="qcm-tag">${q.tag}</span>
+            </div>
+            <div class="qcm-question">${q.question}</div>
+            ${bodyHtml}
+            <div class="correction-box" id="corr-${qIndex}">
+                <div class="correction-title">Correction détaillée :</div>
+                <div>${q.explanation}</div>
+            </div>
+        `;
+        container.appendChild(card);
+    });
+}
+
+function normalizeText(str) {
+    return str
+        .toLowerCase()
+        .trim()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/['’\-]/g, " ");
+}
+
+function gradeQuiz() {
+    let totalScore = 0;
+
+    questions.forEach((q, qIndex) => {
+        let qScore = 0;
+        let badgeClass = 'badge-zero';
+        let badgeText = '0 / 1 pt';
+
+        if (q.type === 'qcm') {
+            const checkboxes = document.querySelectorAll(`input[name="q${qIndex}"]`);
+            const selected = [];
+            checkboxes.forEach((cb, idx) => {
+                if (cb.checked) selected.push(idx);
+                cb.disabled = true;
+            });
+
+            let errors = 0;
+            for (let i = 0; i < q.options.length; i++) {
+                const label = document.getElementById(`label-${qIndex}-${i}`);
+                label.classList.remove('correct', 'wrong', 'missed');
+
+                const isCorrect = q.correct.includes(i);
+                const isSelected = selected.includes(i);
+
+                if (isCorrect && isSelected) {
+                    label.classList.add('correct');
+                } else if (!isCorrect && isSelected) {
+                    label.classList.add('wrong');
+                    errors++;
+                } else if (isCorrect && !isSelected) {
+                    label.classList.add('missed');
+                    errors++;
+                }
+            }
+
+            if (errors === 0) {
+                qScore = 1;
+                badgeClass = 'badge-perfect';
+                badgeText = '1 / 1 pt';
+            } else if (errors === 1) {
+                qScore = 0.5;
+                badgeClass = 'badge-partial';
+                badgeText = '0,5 / 1 pt (1 discordance)';
+            } else if (errors === 2) {
+                qScore = 0.2;
+                badgeClass = 'badge-partial';
+                badgeText = '0,2 / 1 pt (2 discordances)';
+            } else {
+                qScore = 0;
+                badgeClass = 'badge-zero';
+                badgeText = `0 / 1 pt (${errors} discordances)`;
+            }
+        }
+        else if (q.type === 'vf') {
+            let correctCount = 0;
+            q.statements.forEach((stmt, sIndex) => {
+                const radios = document.querySelectorAll(`input[name="vf-${qIndex}-${sIndex}"]`);
+                let userVal = null;
+                radios.forEach(r => {
+                    if (r.checked) userVal = (r.value === 'true');
+                    r.disabled = true;
+                });
+
+                const row = document.getElementById(`vf-row-${qIndex}-${sIndex}`);
+                row.classList.remove('correct', 'wrong');
+
+                if (userVal === stmt.answer) {
+                    row.classList.add('correct');
+                    correctCount++;
+                } else {
+                    row.classList.add('wrong');
+                }
+            });
+
+            qScore = correctCount / q.statements.length;
+            if (qScore === 1) {
+                badgeClass = 'badge-perfect';
+                badgeText = '1 / 1 pt';
+            } else if (qScore > 0) {
+                badgeClass = 'badge-partial';
+                badgeText = `${qScore.toFixed(2).replace('.', ',')} / 1 pt (${correctCount}/${q.statements.length})`;
+            } else {
+                badgeClass = 'badge-zero';
+                badgeText = `0 / 1 pt (0/${q.statements.length})`;
+            }
+        }
+        else if (q.type === 'cloze') {
+            let correctBlanks = 0;
+            q.blanks.forEach((blank, bIndex) => {
+                const input = document.getElementById(`cloze-${qIndex}-${bIndex}`);
+                const hint = document.getElementById(`cloze-hint-${qIndex}-${bIndex}`);
+                input.disabled = true;
+
+                const userNorm = normalizeText(input.value);
+                const acceptedNorms = blank.answers.map(a => normalizeText(a));
+
+                if (userNorm !== "" && acceptedNorms.includes(userNorm)) {
+                    input.classList.add('correct');
+                    correctBlanks++;
+                } else {
+                    input.classList.add('wrong');
+                    hint.innerHTML = `<span class="cloze-answer-hint">${blank.answers[0]}</span>`;
+                }
+            });
+
+            qScore = correctBlanks / q.blanks.length;
+            if (qScore === 1) {
+                badgeClass = 'badge-perfect';
+                badgeText = '1 / 1 pt';
+            } else if (qScore > 0) {
+                badgeClass = 'badge-partial';
+                badgeText = `${qScore.toFixed(2).replace('.', ',')} / 1 pt (${correctBlanks}/${q.blanks.length})`;
+            } else {
+                badgeClass = 'badge-zero';
+                badgeText = `0 / 1 pt (0/${q.blanks.length})`;
+            }
+        }
+
+        totalScore += qScore;
+
+        const badge = document.getElementById(`badge-${qIndex}`);
+        badge.className = `result-badge ${badgeClass}`;
+        badge.textContent = badgeText;
+
+        document.getElementById(`corr-${qIndex}`).classList.add('visible');
+    });
+
+    document.getElementById('scoreDisplay').textContent = `Note : ${totalScore.toFixed(2).replace(/\.00$/, '').replace('.', ',')} / 25`;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function resetQuiz() {
+    document.getElementById('scoreDisplay').textContent = 'Note : -- / 25';
+    renderQuiz();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+renderQuiz();
+</script>
+
+</body>
+</html>
